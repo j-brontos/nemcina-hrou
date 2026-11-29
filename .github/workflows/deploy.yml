@@ -77,6 +77,10 @@ jobs:
         with:
           path: audio
           key: german-katja-neural-v5-${{ hashFiles('js/application.js', 'scripts/audio-manifest.mjs') }}
+      - name: Shorten quiet endings in German game clips
+        run: |
+          set -o pipefail
+          node --experimental-default-type=module scripts/audio-manifest.mjs --game-clips | python3 scripts/shorten-audio-tails.py
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
