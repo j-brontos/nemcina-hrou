@@ -16,6 +16,16 @@ async function mute(page) {
   await page.locator('#voice').uncheck();
   await page.locator('summary').click();
 }
+test('sound starts enabled again after a muted session', async ({page}) => {
+  await openMenu(page);
+  const voice = page.locator('#voice');
+  await expect(voice).toBeChecked();
+  await mute(page);
+  await expect(voice).not.toBeChecked();
+  await page.reload();
+  await expect(voice).toBeChecked();
+});
+
 async function enter(page, mode, topic = 3) {
   await page.locator('[data-mode="' + mode + '"].mode').click();
   if (spatial(mode)) await page.locator('#positionStart').click();
@@ -242,7 +252,7 @@ test('wrong answer never reveals the solution and stays marked through replay', 
     },mode);
     if (target) await page.locator(target).click();
     await page.locator(wrongSelector).click();
-    for (const expected of [[selected],feedback,['audio/Falsch_21.mp3'],[task]]) {
+    for (const expected of [['audio/Falsch_21.mp3'],[selected],feedback,[task]]) {
       expect(expected).toContain(await page.evaluate(() => window.reviewClips.at(-1).src));
       await expect(page.locator(wrongSelector)).toHaveClass(/wrong/);
       await expect(page.locator(rightSelector)).not.toHaveClass(/correct/);

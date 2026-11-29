@@ -22,7 +22,7 @@ Dvanáct nových WebP má dohromady 396 048 bajtů. Maskot, krajina a ikony se n
 
 ### Zvuk a zpětná vazba
 
-Ve výchozím PR znělo „Falsch!“ před vybraným slovem. Pořadí požadované pro nové vydání je vybrané slovo, chybová hláška, „Falsch!“ a původní zadání. Automatický posun po třech sekundách, prodleva pexesa, přehrávač, jména souborů a generování hlasů zůstávají zachované. Pexeso má vlastní pravidlo pro dvojici karet a nemá slovní zadání konkrétního předmětu.
+Po nesprávné odpovědi zazní nejdřív „Falsch!“, potom vybrané slovo, povzbuzení a původní zadání. Zvuk je při otevření hry zapnutý a v nastavení ho lze vypnout. Automatický posun po třech sekundách, prodleva pexesa, přehrávač, jména souborů a generování hlasů zůstávají zachované. Pexeso má vlastní pravidlo pro dvojici karet a nemá slovní zadání konkrétního předmětu.
 
 Výstup původního a upraveného audio manifestu je identický pro všech 382 záznamů, včetně jazyků a cest. SHA-256 obou JSON výstupů je `5df3971d433a2a7f813a96451ff4e1c3893f5554334f5a76642bed266f813247`.
 
