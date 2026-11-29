@@ -77,6 +77,10 @@ jobs:
         with:
           path: audio
           key: german-katja-neural-v5-${{ hashFiles('js/application.js', 'scripts/audio-manifest.mjs') }}
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Shorten quiet endings in German game clips
         run: |
           set -o pipefail
