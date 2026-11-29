@@ -11,6 +11,8 @@ for(const o of a.placementObjects){add(o.noun);for(const p of Object.values(a.pl
 for(const p of Object.values(a.placementPhrases))add(p);
 for(const w of ['oben','unten','links','rechts','in der Mitte','Sehr gut!','Falsch!'])add(w);
 for(const group of Object.values(a.feedbackMessages))for(const f of group)add(f.feedback);
-for(const r of a.rhymes){add(r.speech);for(const line of r.lines)add(line)}
-for(const w of Object.values(a.gameInstructions))add(w,'cs');
+if (!process.argv.includes('--game-clips')) {
+  for(const r of a.rhymes){add(r.speech);for(const line of r.lines)add(line)}
+  for(const w of Object.values(a.gameInstructions))add(w,'cs');
+}
 console.log(JSON.stringify([...words].map(([text,lang])=>({text,lang,path:a.audioFile(text)}))));
