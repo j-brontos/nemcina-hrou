@@ -46,7 +46,9 @@ def shorten(path):
 
 
 if __name__ == "__main__":
-    paths = [Path(item["path"]) for item in json.load(sys.stdin)]
+    marker = Path("audio/.published.json")
+    published = set(json.loads(marker.read_text())) if marker.exists() else set()
+    paths = [Path(item["path"]) for item in json.load(sys.stdin) if item["path"] not in published]
     with ThreadPoolExecutor(max_workers=4) as workers:
         count = sum(workers.map(shorten, paths))
     print(f"Shortened trailing silence in {count} of {len(paths)} game clips.")

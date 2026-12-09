@@ -1,7 +1,7 @@
 // Canonical learning data. Speech uses natural spelling; UI uses uppercase.
-export const numbers=['null','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf'].map((de,value)=>({id:'number-'+value,de,cs:['nula','jedna','dva','tři','čtyři','pět','šest','sedm','osm','devět','deset','jedenáct','dvanáct'][value],value,art:'number:'+value}));
+export const numbers=['null','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf','dreizehn','vierzehn','fünfzehn','sechzehn','siebzehn','achtzehn','neunzehn','zwanzig','einundzwanzig','zweiundzwanzig','dreiundzwanzig','vierundzwanzig'].map((de,value)=>({id:'number-'+value,de,cs:['nula','jedna','dva','tři','čtyři','pět','šest','sedm','osm','devět','deset','jedenáct','dvanáct','třináct','čtrnáct','patnáct','šestnáct','sedmnáct','osmnáct','devatenáct','dvacet','dvacet jedna','dvacet dva','dvacet tři','dvacet čtyři'][value],value,art:'number:'+value}));
 export const colors=[
-['rot','červená','#e64545','rote'],['blau','modrá','#3979d9','blaue'],['grün','zelená','#47a963','grüne'],['gelb','žlutá','#f2c831','gelbe'],['orange','oranžová','#ef8b32','orange'],['rosa','růžová','#e77fae','rosa'],['violett','fialová','#8952c8','violette'],['schwarz','černá','#202638','schwarze'],['weiß','bílá','#ffffff','weiße'],['braun','hnědá','#9b6235','braune']
+['rot','červená','#e64545','rote'],['blau','modrá','#3979d9','blaue'],['grün','zelená','#47a963','grüne'],['gelb','žlutá','#f2c831','gelbe'],['orange','oranžová','#ef8b32','orange'],['rosa','růžová','#e77fae','rosa'],['violett','fialová','#8952c8','violette'],['schwarz','černá','#202638','schwarze'],['weiß','bílá','#ffffff','weiße'],['braun','hnědá','#9b6235','braune'],['grau','šedá','#868b92','graue'],['hellgrün','světle zelená','#a7eb88','hellgrüne'],['hellblau','světle modrá','#9bdcfa','hellblaue']
 ].map(([de,cs,hex,adjective])=>({id:'color-'+de,de,cs,hex,adjective,art:'color:'+de}));
 export const activities=[
 ['rennen','běhat','renne','rennst','rennt','Rád běhám.','Běháš rád?'],['malen','malovat','male','malst','malt','Rád maluji.','Maluješ rád?'],['schaukeln','houpat se','schaukle','schaukelst','schaukelt','Rád se houpám.','Houpáš se rád?'],['wippen','houpat se na vahadle','wippe','wippst','wippt','Rád se houpám na vahadle.','Houpáš se rád na vahadle?'],['rutschen','klouzat se','rutsche','rutschst','rutscht','Rád se kloužu.','Kloužeš se rád?'],['klettern','lézt','klettere','kletterst','klettert','Rád lezu.','Lezeš rád?'],['hüpfen','poskakovat','hüpfe','hüpfst','hüpft','Rád poskakuji.','Poskakuješ rád?']
@@ -12,9 +12,13 @@ export function coloredNumber(value,colorId,sentence=false){
  if(!n||!c)throw new RangeError('Unknown number or color');
  return {id:'colored-'+value+'-'+colorId+(sentence?'-sentence':''),de:sentence?'Die '+cap(n.de)+' ist '+c.de+'.':'die '+c.adjective+' '+cap(n.de),cs:sentence?'Číslice '+value+' je '+c.cs+'.':c.cs+' číslice '+value,art:'number:'+value+':'+colorId,value,colorId};
 }
-const pairs=['violett','rot','rosa','blau','grün','gelb'];
-export const combinations=pairs.map((c,i)=>coloredNumber(i+1,c));
-export const numberSentences=pairs.map((c,i)=>coloredNumber(i+1,c,true));
+const numberExamples = [
+  [1,'violett'], [2,'rot'], [3,'rosa'], [4,'blau'], [5,'grün'], [6,'gelb'],
+  [13,'grau'], [14,'braun'], [15,'schwarz'], [16,'weiß'], [17,'grün'], [18,'hellgrün'],
+  [19,'hellblau'], [20,'gelb'], [21,'orange'], [22,'rot'], [23,'blau'], [24,'violett'],
+];
+export const combinations=numberExamples.map(([n,c])=>coloredNumber(n,c));
+export const numberSentences=numberExamples.map(([n,c])=>coloredNumber(n,c,true));
 export const favorites=activities.map(a=>({id:a.id+'-like',de:'Ich '+a.ich+' gern.',cs:a.likeCs,art:a.art}));
 export const questions=activities.map(a=>({id:a.id+'-question',de:cap(a.du)+' du gern?',cs:a.questionCs,art:a.art}));
 const entries=(kind,rows)=>rows.map(([de,cs,plural],i)=>({id:kind+'-'+encodeURIComponent(de.toLocaleLowerCase('de-DE')).replace(/%/g,'_'),de,cs,plural,kind}));
