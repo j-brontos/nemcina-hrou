@@ -38,6 +38,7 @@ jobs:
         shell: bash
         run: |
           node --experimental-default-type=module scripts/audio-manifest.mjs > /tmp/audio-manifest.json
+          python3 scripts/restore-published-audio.py < /tmp/audio-manifest.json
           python3 - <<'PY'
           import asyncio, pathlib, json
           import edge_tts
@@ -85,6 +86,7 @@ jobs:
         run: |
           set -o pipefail
           node --experimental-default-type=module scripts/audio-manifest.mjs --game-clips | python3 scripts/shorten-audio-tails.py
+          rm -f audio/.published.json
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
