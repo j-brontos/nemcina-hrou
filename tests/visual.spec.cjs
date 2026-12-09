@@ -8,7 +8,7 @@ const spatial = mode => mode === 'position' || mode === 'placement';
 
 async function openMenu(page) {
   await page.goto('/');
-  await expect(page.locator('.topic')).toHaveCount(12);
+  await expect(page.locator('.topic')).toHaveCount(16);
   await page.evaluate(() => document.fonts.ready);
 }
 async function mute(page) {
@@ -86,7 +86,7 @@ test('every active image decodes under the Pages base path', async ({ page }) =>
     await route.fulfill({response:await route.fetch({url:url.href})});
   });
   await page.goto('/nemcina-hrou/');
-  await expect(page.locator('.topic')).toHaveCount(12);
+  await expect(page.locator('.topic')).toHaveCount(16);
   const count = await page.evaluate(async () => {
     const [{availableImages},{interfaceFiles},{imageUrl}] = await Promise.all([
       import('./js/data/imageManifest.js'),import('./js/data/interfaceArt.js'),import('./js/classes/ImageRepository.js')]);
@@ -99,19 +99,19 @@ test('every active image decodes under the Pages base path', async ({ page }) =>
     }
     return files.length;
   });
-  expect(count).toBe(132);
+  expect(count).toBe(179);
   expect(rootRequests).toEqual([]);
 });
 
 for (const level of [1,2]) {
-  test('all twelve topics open in four lesson games, level ' + level, async ({page}) => {
-    test.setTimeout(90000);
+  test('all sixteen topics open in four lesson games, level ' + level, async ({page}) => {
+    test.setTimeout(150000);
     await openMenu(page);
     await mute(page);
     await page.locator('#level'+level).click();
     for (const mode of modes.filter(m => !spatial(m))) {
       await page.locator('.mode[data-mode="'+mode+'"]').click();
-      for (let i = 0; i < 12; i++) {
+      for (let i = 0; i < 16; i++) {
         await page.locator('.topic').nth(i).click();
         if (mode === 'memory') await page.locator('#choices button').first().click();
         await expect(page.locator('#game .learningArt:visible').first()).toBeVisible();
@@ -164,7 +164,7 @@ test('place an item by tapping and by dragging', async ({page,browserName}, info
 
 test('picture-book review on iPhone 15', async ({page}, info) => {
   test.skip(info.project.name !== 'webkit-mobile', 'Capture the mobile WebKit rendering.');
-  test.setTimeout(90000);
+  test.setTimeout(150000);
   await page.setViewportSize({width:393,height:852});
   await openMenu(page);
   const dir = path.resolve('test-results','iphone15-review');

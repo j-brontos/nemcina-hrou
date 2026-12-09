@@ -1,10 +1,10 @@
 # Pokrytí ilustrací
 
-Čtyři tematické hry vybírají ze stejné slovní zásoby pro danou lekci a obtížnost. Čísla v tabulce uvádějí velikost výběru, ze kterého hra sestaví kolo. Nabídka obsahuje 12 lekcí, dvě samostatné směrové hry a sedm říkanek.
+Čtyři tematické hry vybírají ze stejné slovní zásoby pro danou lekci a obtížnost. Čísla v tabulce uvádějí velikost výběru, ze kterého hra sestaví kolo. Nabídka obsahuje 16 lekcí, dvě samostatné směrové hry a devět říkanek.
 
 | Lekce | 1 – Slovíčka | 2 – Spojení a věty |
 | --- | --- | --- |
-| Barvy | 10 vzorků barev | 7 WebP |
+| Barvy | 13 vzorků barev | 7 WebP |
 | Počasí | 6 WebP | 6 WebP |
 | Podzim | 6 WebP | 6 WebP |
 | Ovoce | 6 WebP | 6 WebP |
@@ -13,17 +13,23 @@
 | Lidé | 6 WebP | 6 WebP |
 | Věty a pozdravy | 8 WebP | 6 WebP |
 | Věci kolem nás | 6 WebP | 6 WebP |
-| Čísla a barvy | 13 číslic (0–12) | 6 barevných číslic. Prohlížení má navíc 6 vět používajících stejné číslice. |
+| Čísla a barvy | 25 číslic (0–24) | 18 barevných číslic. Prohlížení má navíc 18 vět používajících stejné číslice. |
 | Oblíbené činnosti | 7 WebP | 7 WebP |
 | Lidé a povolání | 6 WebP | 6 WebP |
+| Zvířata v zoo | 13 | 6 |
+| Vánoce a advent | 25 | 7 |
+| Mikuláš | 11 | 6 |
+| Hračky a vánoční přání | 10 | 6 |
+
+Počty v nových lekcích zahrnují prohlížení. Výběrové hry vynechávají abstraktní výrazy a alternativní pokyny se stejným obrázkem. Ze 120 původních učebních obrázků se znovu používají například míč, medvídek, jablko, strom, list, sníh, dům, slunce i světle modrý mrak. Přibylo 47 průhledných WebP. Mikuláš má biskupskou mitru a berlu, Santa Claus má červenou čepici. Obě nové říkanky používají existující přehrávání celé sloky i jednotlivých řádků.
 
 | Obrazovky | Co se kontroluje |
 | --- | --- |
-| Poslouchej a ukaž, Prohlížej a poslouchej, Pexeso, Najdi v obrázku | Všech 96 kombinací hry, lekce a obtížnosti dává 650 kontrol jednotlivých kartiček. Z nich 528 používá WebP a 122 číslici nebo vzorek barvy. |
-| Kde je co? | Všech 10 otázek má v obou obtížnostech stejný obrázek jako základní předmět. Pět pozic používá tento jediný zdroj. |
-| Kam to patří? | Všech 8 předmětů má shodnou ilustraci pro název i skloňované spojení. Zdroj obrázku v nabídce a v cíli je stejný. |
-| Výběr lekcí a říkanky | Validátor vykreslí všech 12 náhledů lekcí i 7 náhledů říkanek ze stejných zdrojů jako hry. |
-| Číselná grafika | 13 číslic × 10 barev × dvě formulace. Všechny používají stejné souřadnice a velikost písma. |
+| Poslouchej a ukaž, Prohlížej a poslouchej, Pexeso, Najdi v obrázku | Všech 128 kombinací hry, lekce a obtížnosti dává 1082 kontrol jednotlivých kartiček. |
+| Kde je co? | Všech 12 otázek má v obou obtížnostech stejný obrázek jako základní předmět. Pět pozic používá tento jediný zdroj. |
+| Kam to patří? | Všech 10 předmětů má shodnou ilustraci pro název i skloňované spojení. Zdroj obrázku v nabídce a v cíli je stejný. |
+| Výběr lekcí a říkanky | Validátor vykreslí všech 16 náhledů lekcí i 9 náhledů říkanek ze stejných zdrojů jako hry. |
+| Číselná grafika | 25 číslic × 13 barev × dvě formulace. Všechny používají stejné souřadnice a velikost písma. |
 
 ## Knihovna a odstraněná grafika
 
@@ -39,7 +45,7 @@ Bílé a černé barvy i dvojciferné hodnoty používají původní geometrick�
 
 ## Výrazy bez vlastní kartičky
 
-V rozšířeném katalogu pro audio a říkanky je současně 56 výrazů bez samostatné ilustrace. Žádný z nich se v aktuálních lekcích nepoužívá jako obrázková odpověď. Přesný seznam i strojově čitelnou matici všech 96 kombinací vypíše následující příkaz na Node 22 nebo novějším.
+V rozšířeném katalogu pro audio a říkanky je současně 55 výrazů bez samostatné ilustrace. Žádný z nich se v aktuálních lekcích nepoužívá jako obrázková odpověď. Přesný seznam i strojově čitelnou matici všech 128 kombinací vypíše následující příkaz na Node 22 nebo novějším.
 
 ```sh
 node scripts/validate-images.mjs --coverage

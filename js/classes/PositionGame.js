@@ -10,7 +10,7 @@ positionAnswered=false;
 startPosition(){
 const { stopAudio, speak, playWrong, giveFeedback, startPosition, renderPosition, positionSpeech, choosePosition, nextPosition, scheduleAdvance, next, finishGame, el, shuffled, positionDirections, positionObjects, positionQuestions, state } = this.context;
 
- this.positionRound=shuffled(positionQuestions);this.positionStep=0;this.positionScore=0;renderPosition();
+ this.positionRound=shuffled(positionQuestions).slice(0,10);this.positionStep=0;this.positionScore=0;renderPosition();
 }
 renderPosition(){
 const { stopAudio, speak, playWrong, giveFeedback, startPosition, renderPosition, positionSpeech, choosePosition, nextPosition, scheduleAdvance, next, finishGame, el, shuffled, positionDirections, positionObjects, positionQuestions, state } = this.context;

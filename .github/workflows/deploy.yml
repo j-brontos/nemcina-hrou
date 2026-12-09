@@ -28,7 +28,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: audio
-          key: german-katja-neural-v5-${{ hashFiles('js/application.js', 'scripts/audio-manifest.mjs') }}
+          key: german-katja-neural-v5-${{ hashFiles('js/application.js', 'js/data/*Vocabulary.js', 'js/data/winterWorksheets.js', 'scripts/audio-manifest.mjs') }}
           restore-keys: |
             german-katja-neural-v5-
       - uses: actions/setup-node@v4
@@ -76,7 +76,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: audio
-          key: german-katja-neural-v5-${{ hashFiles('js/application.js', 'scripts/audio-manifest.mjs') }}
+          key: german-katja-neural-v5-${{ hashFiles('js/application.js', 'js/data/*Vocabulary.js', 'js/data/winterWorksheets.js', 'scripts/audio-manifest.mjs') }}
       - name: Install FFmpeg
         run: |
           sudo apt-get update -qq

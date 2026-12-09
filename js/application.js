@@ -1,4 +1,5 @@
 import { loadInterfaceArt } from "./data/interfaceArt.js";
+import { worksheets, winterRhymes } from "./data/winterWorksheets.js";
 import { colors, tuple, newTopics, newLevelTwo, newRhymes, vocabulary, numberSentences } from "./data/expandedVocabulary.js";
 import { ApplicationState } from "./classes/ApplicationState.js";
 import { AudioManager } from "./classes/AudioManager.js";
@@ -105,6 +106,21 @@ const levelTwoItems=[
 topics[0].items.push(...colors.filter(c=>!topics[0].items.some(w=>w[0]===c.de)).map(tuple));
 topics.push(...newTopics);
 levelTwoItems.push(...newLevelTwo);
+const existingItems = new Map([...topics.flatMap(t => t.items), ...levelTwoItems.flat()].map(w => [w[0], w]));
+const catalog = new Map(vocabulary.map(entry => [entry.de, entry]));
+function worksheetItem([de, cs, art]) {
+  if (!catalog.has(de)) {
+    const entry = {id: "worksheet-" + de, de, cs, art};
+    vocabulary.push(entry);
+    catalog.set(de, entry);
+  }
+  return existingItems.get(de) || tuple(catalog.get(de));
+}
+for (const sheet of worksheets) {
+  const exploreOnly = sheet.words.concat(sheet.phrases).filter(row => row[3]).map(row => row[0]);
+  topics.push({id:sheet.id, title:sheet.title, exploreOnly, items:sheet.words.map(worksheetItem)});
+  levelTwoItems.push(sheet.phrases.map(worksheetItem));
+}
 const el=id=>document.getElementById(id);
 function shuffled(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
@@ -139,7 +155,8 @@ const positionDirections=[
 ];
 const positionObjects=[
  {icon:"🍎",name:"APFEL"},{icon:"🎩",name:"HUT"},{icon:"🐱",name:"KATZE"},{icon:"🌞",name:"SONNE"},{icon:"🌳",name:"BAUM"},
- {icon:"🍄",name:"PILZ"},{icon:"🦋",name:"SCHMETTERLING"},{icon:"📘",name:"BUCH"},{icon:"🧸",name:"TEDDY"},{icon:"🌰",name:"KASTANIE"}
+ {icon:"🍄",name:"PILZ"},{icon:"🦋",name:"SCHMETTERLING"},{icon:"📘",name:"BUCH"},{icon:"🧸",name:"TEDDY"},{icon:"🌰",name:"KASTANIE"},
+ {name:"GESCHENK"},{name:"STERN"}
 ];
 const positionQuestions=[
  {dir:"oben",object:0,speech:"Der Apfel ist oben.",sentence:"Der rote Apfel ist oben."},
@@ -154,6 +171,11 @@ const positionQuestions=[
  {dir:"links",object:9,speech:"Die Kastanie ist links.",sentence:"Die braune Kastanie ist links."}
 ];
 
+positionQuestions.push(
+ {dir:"links",object:10,speech:"Das Geschenk ist links.",sentence:"Das rote Geschenk ist links."},
+ {dir:"oben",object:11,speech:"Der Stern ist oben.",sentence:"Der gelbe Stern ist oben."}
+);
+
 // Placement is intentionally a separate mode: four objects, five spatial targets.
 const placementObjects=[
  {icon:"🍎",noun:"Apfel",article:"den",adjective:"roten"},
@@ -163,7 +185,8 @@ const placementObjects=[
  {icon:"⚽",noun:"Fußball",article:"den",adjective:"schwarz-weißen"},
  {icon:"📘",noun:"Buch",article:"das",adjective:"blaue"},
  {icon:"🐱",noun:"Katze",article:"die",adjective:"kleine"},
- {icon:"🌳",noun:"Baum",article:"den",adjective:"grünen"}
+ {icon:"🌳",noun:"Baum",article:"den",adjective:"grünen"},
+ {noun:"Geschenk",article:"das",adjective:"rote"}, {noun:"Stern",article:"den",adjective:"gelben"}
 ];
 const placementPhrases={oben:"nach oben",unten:"nach unten",links:"nach links",rechts:"nach rechts",mitte:"in die Mitte"};
 
@@ -176,7 +199,7 @@ const rhymes=[
  {icon:"👋",title:"GUTEN MORGEN",lines:["GUTEN MORGEN!","WIE GEHT ES DIR?","MIR GEHT ES GUT!","UND WIE GEHT ES DIR?"],speech:"Guten Morgen! Wie geht es dir? Mir geht es gut! Und wie geht es dir?"}
 ];
 
-rhymes.push(...newRhymes);
+rhymes.push(...newRhymes, ...winterRhymes);
 function bindControls() {
   loadInterfaceArt();
   el("positionStart").addEventListener("click", startPositionFromHome);
