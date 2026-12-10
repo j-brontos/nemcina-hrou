@@ -1,4 +1,6 @@
-import { loadInterfaceArt } from "./data/interfaceArt.js";
+import { ColoringGame } from "./classes/ColoringGame.js";
+import { coloringScenes } from "./data/coloringScenes.js";
+import { interfaceUrl, loadInterfaceArt } from "./data/interfaceArt.js";
 import { worksheets, winterRhymes } from "./data/winterWorksheets.js";
 import { colors, tuple, newTopics, newLevelTwo, newRhymes, vocabulary, numberSentences } from "./data/expandedVocabulary.js";
 import { ApplicationState } from "./classes/ApplicationState.js";
@@ -28,6 +30,7 @@ const memoryGame = new MemoryGame(context);
 const sceneGame = new SceneGame(context);
 const positionGame = new PositionGame(context);
 const placementGame = new PlacementGame(context);
+export const coloringGame = new ColoringGame(context);
 const application = new Application(context);
 const stopAudio = audioManager.stopAudio.bind(audioManager);
 const audioFile = audioManager.audioFile.bind(audioManager);
@@ -125,6 +128,7 @@ const el=id=>document.getElementById(id);
 function shuffled(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
 const gameInstructions={
+ paint:"Vyber barvu a pak klepni na předmět, který chceš vybarvit.",
  placement:"Poslouchej a přesuň správný obrázek na správné místo.",
  quiz:"Poslouchej německé slovíčko a klepni na správný obrázek.",
  explore:"Klepni na obrázek a poslouchej, jak se řekne německy.",
@@ -190,7 +194,7 @@ const placementObjects=[
 ];
 const placementPhrases={oben:"nach oben",unten:"nach unten",links:"nach links",rechts:"nach rechts",mitte:"in die Mitte"};
 
-Object.assign(context,{audioManager,feedbackManager,pictureRenderer,vocabularyRepository,quizGame,exploreGame,memoryGame,sceneGame,positionGame,placementGame,application,stopAudio,audioFile,speak,playErrorTone,clearWrongHighlight,markWrongHighlight,playWrong,giveFeedback,isFootball,accessibleWord,placementPicture,pictureMarkup,paintPicture,itemsForTopic,render,choose,renderExplore,startMemory,flipCard,startScene,renderScene,chooseScene,nextScene,startPosition,renderPosition,positionSpeech,choosePosition,nextPosition,placementSpeech,startPlacement,renderPlacement,targetAt,selectPlacement,placeSelected,nextPlacement,cancelAdvance,scheduleAdvance,showWord,currentTaskSpeech,playInstructions,display,topicsUI,start,next,startPositionFromHome,setDifficulty,finishGame,showRhymes,topics,levelTwoItems,el,shuffled,gameInstructions,feedbackMessages,sceneLayouts,positionDirections,positionObjects,positionQuestions,placementObjects,placementPhrases,numberSentences,state});
+Object.assign(context,{coloringGame,audioManager,feedbackManager,pictureRenderer,vocabularyRepository,quizGame,exploreGame,memoryGame,sceneGame,positionGame,placementGame,application,stopAudio,audioFile,speak,playErrorTone,clearWrongHighlight,markWrongHighlight,playWrong,giveFeedback,isFootball,accessibleWord,placementPicture,pictureMarkup,paintPicture,itemsForTopic,render,choose,renderExplore,startMemory,flipCard,startScene,renderScene,chooseScene,nextScene,startPosition,renderPosition,positionSpeech,choosePosition,nextPosition,placementSpeech,startPlacement,renderPlacement,targetAt,selectPlacement,placeSelected,nextPlacement,cancelAdvance,scheduleAdvance,showWord,currentTaskSpeech,playInstructions,display,topicsUI,start,next,startPositionFromHome,setDifficulty,finishGame,showRhymes,topics,levelTwoItems,el,shuffled,gameInstructions,feedbackMessages,sceneLayouts,positionDirections,positionObjects,positionQuestions,placementObjects,placementPhrases,numberSentences,state});
 Object.defineProperty(context,'rhymes',{get:()=>rhymes});
 const rhymes=[
  {icon:"🌈",title:"REGENBOGEN",lines:["REGEN, REGEN, KOMM HERBEI,","SONNE SCHEINT, DER HIMMEL FREI.","ROT UND GELB UND GRÜN UND BLAU,","EIN REGENBOGEN – SCHAU, SCHAU, SCHAU!"],speech:"Regen, Regen, komm herbei. Sonne scheint, der Himmel frei. Rot und gelb und grün und blau. Ein Regenbogen, schau, schau, schau!"},
@@ -202,6 +206,24 @@ const rhymes=[
 rhymes.push(...newRhymes, ...winterRhymes);
 function bindControls() {
   loadInterfaceArt();
+  for (const scene of coloringScenes) {
+    const button=document.createElement("button");
+    button.className="topic paintTheme";
+    button.dataset.scene=scene.id;
+    const image=document.createElement("img");
+    image.src=interfaceUrl(scene.preview);
+    image.alt="";
+    const label=document.createElement("span");
+    label.textContent=scene.title;
+    button.append(image,label);
+    button.addEventListener("click",()=>coloringGame.start(scene));
+    el("paintThemes").append(button);
+  }
+  el("paintRestart").addEventListener("click",()=>coloringGame.start(coloringGame.scene));
+  el("paintChoose").addEventListener("click",()=>{
+    display("home");
+    el("paintThemes").querySelector("button").focus();
+  });
   el("positionStart").addEventListener("click", startPositionFromHome);
   el("instructions").addEventListener("click", playInstructions);
   for (const level of [1, 2]) el("level" + level).addEventListener("click", () => setDifficulty(level));
@@ -214,7 +236,8 @@ function bindControls() {
       const spatial = ["position", "placement"].includes(state.mode);
       el("positionStart").classList.toggle("hide", !spatial);
       el("positionStart").textContent = state.mode === "placement" ? "ZAČÍT HRU – KAM TO PATŘÍ?" : "ZAČÍT HRU – KDE JE CO?";
-      el("lessonPanel").classList.toggle("hide", spatial);
+      el("lessonPanel").classList.toggle("hide", spatial || state.mode==="paint");
+      el("paintMenu").classList.toggle("hide",state.mode!=="paint");
       for (const other of modes) {
         other.classList.toggle("active", other === button);
         other.setAttribute("aria-pressed", String(other === button));

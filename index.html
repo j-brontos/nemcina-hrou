@@ -24,6 +24,7 @@
         <button class="mode" data-mode="scene" aria-pressed="false"><span class="modeArt"><img data-art="find" alt=""></span><span>NAJDI V OBRÁZKU</span></button>
         <button class="mode" data-mode="position" aria-pressed="false"><span class="modeArt"><img data-art="directions" alt=""></span><span>KDE JE CO?</span></button>
         <button class="mode" data-mode="placement" aria-pressed="false"><span class="modeArt"><img data-art="move" alt=""></span><span>KAM TO PATŘÍ?</span></button>
+        <button class="mode" data-mode="paint" aria-pressed="false"><span class="modeArt"><img data-art="activity-malen" alt=""></span><span>MALE AUS! – VYBARVUJ PODLE ZADÁNÍ</span></button>
       </div>
     </section>
     <section class="panel menuPanel" aria-labelledby="difficultyHeading">
@@ -37,6 +38,7 @@
     <section id="lessonPanel" class="panel menuPanel" aria-labelledby="topicsHeading">
       <h2 id="topicsHeading" class="tabTitle">VYBER SI LEKCI</h2><div id="topics" class="topics"></div>
     </section>
+    <section id="paintMenu" class="panel menuPanel hide"><h2 class="tabTitle">VYBER OMALOVÁNKU</h2><div id="paintThemes" class="topics"></div></section>
     <button id="positionStart" class="next start hide">ZAČÍT HRU</button>
     <button id="rhymesButton" class="utility rhymeLink"><img data-art="rhymes" alt=""><span>ŘÍKANKY A VĚTIČKY</span><i class="chevron" aria-hidden="true"></i></button>
     <details class="audioSettings"><summary><img data-art="sound" alt=""><span>NASTAVENÍ ZVUKU</span><i class="chevron" aria-hidden="true"></i></summary>
@@ -55,6 +57,11 @@
     <div id="sceneCanvas" class="sceneCanvas hide"></div>
     <div id="positionBoard" class="positionBoard hide"></div>
     <div id="placementArea" class="hide"><div id="placementBoard" class="positionBoard placementBoard"></div><div id="placementChoices" class="placementChoices"></div></div>
+    <div id="paintArea" class="hide">
+      <div id="paintDrawing"></div>
+      <div id="paintPalette" role="group" aria-label="BARVY"></div>
+      <div class="actions"><button id="paintRestart" class="back">ZNOVU</button><span id="paintFinished" class="hide"><button id="paintChoose" class="next">JINÝ OBRÁZEK</button></span></div>
+    </div>
     <div id="choices" class="choices"></div>
     <div id="spokenText" class="spokenText hide" aria-live="polite" lang="de"><img data-art="speaker" alt=""><span id="spokenWords"></span></div>
     <div id="message" class="message" aria-live="polite"></div><button id="next" class="next hide">DÁL</button>

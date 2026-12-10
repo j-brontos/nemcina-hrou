@@ -16,6 +16,7 @@ if(el("game").classList.contains("hide"))return;el("spokenWords").textContent=wo
 currentTaskSpeech(){
 const { audioManager, memoryGame, sceneGame, placementGame, stopAudio, speak, clearWrongHighlight, itemsForTopic, render, renderExplore, startMemory, startScene, nextScene, startPosition, positionSpeech, nextPosition, placementSpeech, startPlacement, nextPlacement, cancelAdvance, scheduleAdvance, showWord, currentTaskSpeech, playInstructions, display, topicsUI, start, next, startPositionFromHome, setDifficulty, finishGame, showRhymes, topics, el, shuffled, gameInstructions, rhymes, state } = this.context;
 
+ if(state.mode==="paint")return this.context.coloringGame.task;
  if(state.mode==="placement")return placementSpeech();
  if(state.mode==="position")return positionSpeech();
  if(state.mode==="scene")return sceneGame.sceneItems[sceneGame.sceneStep]?.[0]||"";
@@ -31,7 +32,8 @@ if (!el("home").classList.contains("hide")) {
   this.homeScroll = window.scrollY;
   this.homeControl = document.activeElement;
 }
-for(const game of [this.context.quizGame,this.context.exploreGame,this.context.memoryGame,this.context.sceneGame,this.context.positionGame,this.context.placementGame])game.destroy();clearWrongHighlight();cancelAdvance();clearTimeout(state.wrongAnswerWatchdog);state.wrongAnswerWatchdog=null;stopAudio();state.audioBusy=false;placementGame.placementLocked=false;if(id!=="game")el("spokenText").classList.add("hide");for(const name of ["home","game","finish","rhymes"])el(name).classList.toggle("hide",name!==id);if(id!=="game"){el("positionBoard").classList.add("hide");el("placementArea").classList.add("hide")}
+el("paintArea").classList.add("hide");
+for(const game of [this.context.coloringGame,this.context.quizGame,this.context.exploreGame,this.context.memoryGame,this.context.sceneGame,this.context.positionGame,this.context.placementGame])game.destroy();clearWrongHighlight();cancelAdvance();clearTimeout(state.wrongAnswerWatchdog);state.wrongAnswerWatchdog=null;stopAudio();state.audioBusy=false;placementGame.placementLocked=false;if(id!=="game")el("spokenText").classList.add("hide");for(const name of ["home","game","finish","rhymes"])el(name).classList.toggle("hide",name!==id);if(id!=="game"){el("positionBoard").classList.add("hide");el("placementArea").classList.add("hide")}
 document.body.dataset.screen = id;
 el("game").dataset.mode = state.mode;
 const focus = id === "home" ? this.homeControl : el(id).querySelector("button");
