@@ -40,6 +40,14 @@ export class ColoringGame extends BaseGame {
         });
       }
       el('paintDrawing').replaceChildren(svg);
+      for (const group of svg.querySelectorAll('.paintObject')) {
+        const bounds=group.getBBox();
+        const scale=group.getScreenCTM().a;
+        const width=Math.max(bounds.width,44/scale), height=Math.max(bounds.height,44/scale);
+        const hit=document.createElementNS(svg.namespaceURI,'rect');
+        for(const [key,value] of Object.entries({x:bounds.x+(bounds.width-width)/2,y:bounds.y+(bounds.height-height)/2,width,height,fill:'transparent',stroke:'none'})) hit.setAttribute(key,value);
+        group.prepend(hit);
+      }
       this.makePalette();
       this.locked = false;
     } catch {

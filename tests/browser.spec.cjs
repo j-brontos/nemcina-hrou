@@ -39,3 +39,42 @@ for(const level of [1,2])for(const mode of ['quiz','explore','memory','scene'])f
  expect(errors).toEqual([]);
 });
 test('worksheet rhymes have individual line buttons',async({page})=>{await page.goto('/');await page.locator('#rhymesButton').click();await expect(page.locator('.rhymeCard')).toHaveCount(9);await expect(page.locator('.rhymeCard').nth(4).locator('.rhymeLine')).toHaveCount(8);await expect(page.locator('.rhymeCard').nth(5).locator('.rhymeLine')).toHaveCount(6);await expect(page.locator('.rhymeCard').nth(6).locator('.rhymeLine')).toHaveCount(8);await expect(page.locator('.rhymeCard').nth(7).locator('.rhymeLine')).toHaveCount(7);await expect(page.locator('.rhymeCard').nth(8).locator('.rhymeLine')).toHaveCount(4)});
+
+test('color all objects with a tap, retry immediately and restart safely',async({page},info)=>{
+  test.setTimeout(80000);
+  await page.addInitScript(()=>{
+    window.clips=[];
+    window.Audio=class {constructor(src){this.src=src} play(){window.clips.push(this);return Promise.resolve()} pause(){}};
+  });
+  await page.goto('/');
+  const press=async locator=>info.project.use.hasTouch ? locator.tap() : locator.click();
+  const task=()=>page.evaluate(async()=>{
+    const {coloringGame:g}=await import('./js/application.js');
+    const q=g.round[g.index];return {id:q.item.id,color:q.color,speech:q.speech};
+  });
+  const button=color=>page.locator('#paintPalette [aria-label="'+color+'"]');
+  const obj=id=>page.locator('#paintDrawing #'+id);
+  await press(page.locator('.mode[data-mode=paint]'));
+  for(const name of ['zoo','christmas','forest','room','farm']){
+    await press(page.locator('[data-scene="'+name+'"]'));
+    await expect(page.locator('.paintObject').first()).toBeVisible();
+    const q=await task();await press(obj(q.id));await expect(page.locator('#stars')).toHaveText('0');
+    const wrong=page.locator('#paintPalette button:not([aria-label="'+q.color+'"])').first();
+    await press(wrong);await expect(wrong).toHaveAttribute('aria-pressed','true');
+    await press(obj(q.id));await expect(obj(q.id)).toHaveClass(/wrong/);
+    expect(await page.evaluate(()=>window.clips.at(-1).src)).toContain('Falsch');
+    await press(button(q.color));await press(obj(q.id));await expect(page.locator('#stars')).toHaveText('1');
+    await press(obj(q.id));await expect(page.locator('#stars')).toHaveText('1');
+    await press(page.locator('#paintRestart'));await expect(page.locator('.paintObject.painted')).toHaveCount(0);
+    await press(page.locator('#back'));
+  }
+  await press(page.locator('#level2'));
+  await press(page.locator('[data-scene=zoo]'));await expect(page.locator('.paintObject')).toHaveCount(8);
+  for(let i=0;i<8;i++){
+    await expect(page.locator('#count')).toHaveText((i+1)+' / 8');
+    const q=await task();await press(button(q.color));await press(obj(q.id));
+    await expect(page.locator('.paintObject.painted')).toHaveCount(i+1);
+  }
+  await expect(page.locator('#paintChoose')).toBeVisible();await press(page.locator('#paintChoose'));
+  await expect(page.locator('#paintMenu')).toBeVisible();
+});

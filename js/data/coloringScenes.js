@@ -16,6 +16,26 @@ export const coloringScenes = [
     object('zebra','das Zebra','das Zebra','weiß'), tree, sun, cloud, grass,
     object('bush','der Busch','den Busch','grün','hellgrün'),
   ]),
+  scene('christmas','VÁNOCE','adventskranz',['fir','gift','star','candle','snowman'],[
+    object('fir','der Weihnachtsbaum','den Weihnachtsbaum','grün'),
+    object('gift','das Geschenk','das Geschenk','rot','blau','orange'),
+    object('star','der Stern','den Stern','gelb'), object('candle','die Kerze','die Kerze','rot','weiß','orange'),
+    object('snowman','der Schneemann','den Schneemann','weiß'),
+    object('bauble','die Weihnachtskugel','die Weihnachtskugel','rot','blau','gelb'),
+  ]),
+  scene('forest','LES','herbstwald',['tree','mushroom','hedgehog','chestnut','sun'],[
+    tree, object('mushroom','der Pilz','den Pilz','rot','braun'), object('leaf','das Blatt','das Blatt','grün','gelb','orange'),
+    object('hedgehog','der Igel','den Igel','braun'), object('chestnut','die Kastanie','die Kastanie','braun'), sun, cloud,
+  ]),
+  scene('room','DĚTSKÝ POKOJ','kleiner-teddy',['teddy','ball','car','doll','book'],[
+    object('teddy','der Teddy','den Teddy','braun'), object('ball','der Fußball','den Fußball','weiß'),
+    object('car','das Auto','das Auto','rot','blau','schwarz'), object('doll','die Puppe','die Puppe','gelb','rot','hellblau'),
+    object('book','das Buch','das Buch','blau','rot','grün'), object('top','der Kreisel','den Kreisel','gelb','orange','hellgrün'),
+  ]),
+  scene('farm','FARMA','haus',['cow','barn','grass','sun','hen'],[
+    object('cow','die Kuh','die Kuh','weiß','braun'), object('pig','das Schwein','das Schwein','braun','schwarz'),
+    object('hen','das Huhn','das Huhn','braun','weiß'), object('barn','die Scheune','die Scheune','rot','braun'), grass, sun,
+  ]),
 ];
 export function instruction(item, color, level) {
   if (level === 2) return 'Male '+item.accusative+' '+color+'.';

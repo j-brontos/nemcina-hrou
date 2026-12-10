@@ -208,7 +208,7 @@ function bindControls() {
   loadInterfaceArt();
   for (const scene of coloringScenes) {
     const button=document.createElement("button");
-    button.className="topic paintTheme";
+    button.className="paintTheme";
     button.dataset.scene=scene.id;
     const image=document.createElement("img");
     image.src=interfaceUrl(scene.preview);

@@ -80,7 +80,7 @@ img, svg { display: block; }
 }
 .modes, .levels, .topics, .choices, .placementChoices { display: grid; gap: var(--gap); }
 .modes, .levels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.mode, .level, .topic {
+.mode, .level, .topic, .paintTheme {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
   min-width: 0; padding: 6px 5px 8px; gap: 3px; text-align: center;
   background: var(--tile,#fff7df); border: 2px solid #72898c66; border-radius: var(--radius);
@@ -249,3 +249,6 @@ button.wrong { border: 3px solid var(--wrong); background: var(--wrong-fill); }
 #paintPalette button { width:48px; height:48px; border:3px solid #485363; border-radius:50%; background:var(--swatch); }
 #paintPalette button[aria-pressed=true] { outline:3px solid #1f5192; outline-offset:2px; position:relative; }
 #paintPalette button[aria-pressed=true]::after { content:'✓'; background:white; color:#152a49; border-radius:50%; font-size:17px; padding:0 3px; }
+
+.paintTheme { background:#fffaf0; padding:6px; min-height:95px; }
+.paintObject.painted { filter:drop-shadow(0 1px 1px #658370); }
