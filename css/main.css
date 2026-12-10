@@ -80,7 +80,7 @@ img, svg { display: block; }
 }
 .modes, .levels, .topics, .choices, .placementChoices { display: grid; gap: var(--gap); }
 .modes, .levels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.mode, .level, .topic {
+.mode, .level, .topic, .paintTheme {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
   min-width: 0; padding: 6px 5px 8px; gap: 3px; text-align: center;
   background: var(--tile,#fff7df); border: 2px solid #72898c66; border-radius: var(--radius);
@@ -237,3 +237,23 @@ button.wrong { border: 3px solid var(--wrong); background: var(--wrong-fill); }
   .level { flex-direction: column; }
 }
 #game[data-mode=explore] .score, #game[data-mode=explore] .progress { display: none; }
+
+.paintTheme img { width:100%; height:76px; object-fit:contain; }
+.mode[data-mode=paint] { --tile:#d8f1e4; }
+#paintDrawing { max-width:640px; margin:auto; }
+#paintDrawing svg { display:block; width:100%; height:auto; background:white; border:2px solid #485363; border-radius:18px; }
+.paintObject { cursor:pointer; touch-action:manipulation; }
+.paintObject:focus-visible { outline:3px dashed #2159a2; }
+#paintDrawing .paintObject.wrong { stroke:#bf1731; stroke-width:5; }
+#paintPalette { display:flex; flex-wrap:wrap; gap:7px; justify-content:center; padding:12px 0; }
+#paintPalette button { width:48px; height:48px; border:3px solid #485363; border-radius:50%; background:var(--swatch); }
+#paintPalette button[aria-pressed=true] { outline:3px solid #1f5192; outline-offset:2px; position:relative; }
+#paintPalette button[aria-pressed=true]::after { content:'✓'; background:white; color:#152a49; border-radius:50%; font-size:17px; padding:0 3px; }
+
+.paintTheme { background:#fffaf0; padding:6px; min-height:95px; }
+.paintObject.painted { filter:drop-shadow(0 1px 1px #658370); }
+#game[data-mode=paint] { display:flex; flex-direction:column; }
+#game[data-mode=paint] #spokenText { margin:6px auto; }
+#paintArea { order:1; }
+#game[data-mode=paint] #message { order:2; }
+#paintDrawing .paintObject.painted[fill="#ffffff"] { stroke:#486771; stroke-width:3.4; }
