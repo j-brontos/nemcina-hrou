@@ -1,6 +1,6 @@
 import { ColoringGame } from "./classes/ColoringGame.js";
 import { coloringScenes } from "./data/coloringScenes.js";
-import { interfaceUrl, loadInterfaceArt } from "./data/interfaceArt.js";
+import { loadInterfaceArt } from "./data/interfaceArt.js";
 import { worksheets, winterRhymes } from "./data/winterWorksheets.js";
 import { colors, tuple, newTopics, newLevelTwo, newRhymes, vocabulary, numberSentences } from "./data/expandedVocabulary.js";
 import { ApplicationState } from "./classes/ApplicationState.js";
@@ -211,7 +211,7 @@ function bindControls() {
     button.className="paintTheme";
     button.dataset.scene=scene.id;
     const image=document.createElement("img");
-    image.src=interfaceUrl(scene.preview);
+    image.src=scene.file;
     image.alt="";
     const label=document.createElement("span");
     label.textContent=scene.title;

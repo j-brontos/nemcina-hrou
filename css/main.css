@@ -252,3 +252,8 @@ button.wrong { border: 3px solid var(--wrong); background: var(--wrong-fill); }
 
 .paintTheme { background:#fffaf0; padding:6px; min-height:95px; }
 .paintObject.painted { filter:drop-shadow(0 1px 1px #658370); }
+#game[data-mode=paint] { display:flex; flex-direction:column; }
+#game[data-mode=paint] #spokenText { margin:6px auto; }
+#paintArea { order:1; }
+#game[data-mode=paint] #message { order:2; }
+#paintDrawing .paintObject.painted[fill="#ffffff"] { stroke:#486771; stroke-width:3.4; }
