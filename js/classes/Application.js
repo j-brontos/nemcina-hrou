@@ -33,7 +33,7 @@ if (!el("home").classList.contains("hide")) {
   this.homeControl = document.activeElement;
 }
 el("paintArea").classList.add("hide");
-for(const game of [this.context.coloringGame,this.context.quizGame,this.context.exploreGame,this.context.memoryGame,this.context.sceneGame,this.context.positionGame,this.context.placementGame])game.destroy();clearWrongHighlight();cancelAdvance();clearTimeout(state.wrongAnswerWatchdog);state.wrongAnswerWatchdog=null;stopAudio();state.audioBusy=false;placementGame.placementLocked=false;if(id!=="game")el("spokenText").classList.add("hide");for(const name of ["home","game","finish","rhymes"])el(name).classList.toggle("hide",name!==id);if(id!=="game"){el("positionBoard").classList.add("hide");el("placementArea").classList.add("hide")}
+for(const game of [this.context.coloringGame,this.context.quizGame,this.context.exploreGame,this.context.memoryGame,this.context.sceneGame,this.context.positionGame,this.context.placementGame])game.destroy();clearWrongHighlight();cancelAdvance();clearTimeout(state.wrongAnswerWatchdog);state.wrongAnswerWatchdog=null;stopAudio();state.audioBusy=false;if(id!=="game")el("spokenText").classList.add("hide");for(const name of ["home","game","finish","rhymes"])el(name).classList.toggle("hide",name!==id);if(id!=="game"){el("positionBoard").classList.add("hide");el("placementArea").classList.add("hide")}
 document.body.dataset.screen = id;
 el("game").dataset.mode = state.mode;
 const focus = id === "home" ? this.homeControl : el(id).querySelector("button");
