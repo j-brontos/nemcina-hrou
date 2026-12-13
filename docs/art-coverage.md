@@ -18,14 +18,14 @@
 | Lidé a povolání | 6 WebP | 6 WebP |
 | Zvířata v zoo | 13 | 6 |
 | Vánoce a advent | 25 | 7 |
-| Mikuláš | 11 | 6 |
-| Hračky a vánoční přání | 10 | 6 |
+| Mikuláš | 11 | 7 |
+| Hračky a vánoční přání | 10 | 7 |
 
 Počty v nových lekcích zahrnují prohlížení. Výběrové hry vynechávají abstraktní výrazy a alternativní pokyny se stejným obrázkem. Ze 120 původních učebních obrázků se znovu používají například míč, medvídek, jablko, strom, list, sníh, dům, slunce i světle modrý mrak. Přibylo 47 průhledných WebP. Mikuláš má biskupskou mitru a berlu, Santa Claus má červenou čepici. Obě nové říkanky používají existující přehrávání celé sloky i jednotlivých řádků.
 
 | Obrazovky | Co se kontroluje |
 | --- | --- |
-| Poslouchej a ukaž, Prohlížej a poslouchej, Pexeso, Najdi v obrázku | Všech 128 kombinací hry, lekce a obtížnosti dává 1082 kontrol jednotlivých kartiček. |
+| Poslouchej a ukaž, Prohlížej a poslouchej, Pexeso, Najdi v obrázku | Všech 128 kombinací hry, lekce a obtížnosti dává 1090 kontrol jednotlivých kartiček. |
 | Kde je co? | Všech 12 otázek má v obou obtížnostech stejný obrázek jako základní předmět. Pět pozic používá tento jediný zdroj. |
 | Kam to patří? | Všech 10 předmětů má shodnou ilustraci pro název i skloňované spojení. Zdroj obrázku v nabídce a v cíli je stejný. |
 | Výběr lekcí a říkanky | Validátor vykreslí všech 16 náhledů lekcí i 9 náhledů říkanek ze stejných zdrojů jako hry. |

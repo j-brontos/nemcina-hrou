@@ -61,6 +61,7 @@ for (const [width,height] of sizes) {
     await page.locator('#level2').click();
     for (const mode of modes) {
       await enter(page, mode);
+      if (mode === 'placement') await expect(page.locator('.placementItem')).toHaveCount(6);
       await screenFits(page);
       await picturesReady(page);
       await page.locator('#back').click();
@@ -113,6 +114,13 @@ for (const level of [1,2]) {
       await page.locator('.mode[data-mode="'+mode+'"]').click();
       for (let i = 0; i < 16; i++) {
         await page.locator('.topic').nth(i).click();
+        if (mode === 'quiz') {
+          const choices = page.locator('#choices button');
+          const count = level === 2 ? 6 : 4;
+          await expect(choices).toHaveCount(count);
+          const pictures = await choices.evaluateAll(nodes => nodes.map(node => node.innerHTML));
+          expect(new Set(pictures).size).toBe(count);
+        }
         if (mode === 'memory') await page.locator('#choices button').first().click();
         await expect(page.locator('#game .learningArt:visible').first()).toBeVisible();
         await picturesReady(page);
@@ -126,6 +134,7 @@ test('place an item by tapping and by dragging', async ({page,browserName}, info
   await openMenu(page);
   await mute(page);
   await enter(page, 'placement');
+  await expect(page.locator('.placementItem')).toHaveCount(4);
   const actions = browserName === 'chromium' ? ['tap','drag','touch-drag'] : ['tap','drag'];
   for (const action of actions) {
     const q = await page.evaluate(async () => {

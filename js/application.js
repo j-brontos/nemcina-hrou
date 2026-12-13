@@ -117,7 +117,8 @@ function worksheetItem([de, cs, art]) {
     vocabulary.push(entry);
     catalog.set(de, entry);
   }
-  return existingItems.get(de) || tuple(catalog.get(de));
+  if (!existingItems.has(de)) existingItems.set(de, tuple(catalog.get(de)));
+  return existingItems.get(de);
 }
 for (const sheet of worksheets) {
   const exploreOnly = sheet.words.concat(sheet.phrases).filter(row => row[3]).map(row => row[0]);
@@ -180,7 +181,7 @@ positionQuestions.push(
  {dir:"oben",object:11,speech:"Der Stern ist oben.",sentence:"Der gelbe Stern ist oben."}
 );
 
-// Placement is intentionally a separate mode: four objects, five spatial targets.
+// Placement is intentionally a separate mode: four or six objects, five spatial targets.
 const placementObjects=[
  {icon:"🍎",noun:"Apfel",article:"den",adjective:"roten"},
  {icon:"🎩",noun:"Hut",article:"den",adjective:"schwarzen"},

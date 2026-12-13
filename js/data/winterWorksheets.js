@@ -51,11 +51,13 @@ export const worksheets = [
     ['Das Glöckchen klingt.','Zvoneček zvoní.','gloeckchen'],
   ]},
   {id:'nikolaus', title:'MIKULÁŠ', words:nicholas, phrases:[
+    ['das große Haus','velký dům','grosse-haus'],
     ['der kalte Schnee','studený sníh','schnee',true], ['Der Schnee fällt.','Padá sníh.','schnee'],
     ['Der Nikolaus kommt.','Mikuláš přichází.','nikolaus'], ['der rote Apfel','červené jablko','roter-apfel'],
     ['die braune Nuss','hnědý ořech','nuss'], ['der rote Strumpf','červená punčocha','strumpf'],
   ]},
   {id:'toys', title:'HRAČKY A VÁNOČNÍ PŘÁNÍ', words:toys, phrases:[
+    ['das rote Geschenk','červený dárek','geschenk'],
     ['der braune Teddy','hnědý medvídek','kleiner-teddy'], ['Ich wünsche mir einen Teddy.','Přeji si medvídka.','kleiner-teddy',true],
     ['Ich wünsche mir einen Fußball.','Přeji si fotbalový míč.','fussball'], ['Ich wünsche mir eine Puppe.','Přeji si panenku.','puppe'],
     ['das braune Pferd','hnědý kůň','pferd'], ['die goldene Krone','zlatá koruna','krone'],
