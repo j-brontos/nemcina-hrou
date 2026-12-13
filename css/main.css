@@ -156,7 +156,7 @@ body[data-screen]:not([data-screen=home]) .sign p { display: none; }
 .speaker { background: var(--gold); border-color: #cc9b4f; }
 .speaker img { width: 30px; height: 27px; object-fit: contain; }
 .choices { grid-template-columns: repeat(2,minmax(0,1fr)); max-width: 600px; margin: auto; }
-#game[data-mode=quiz] .choices.level2, .placementChoices.level2 {
+#game[data-mode=quiz] .choices.level2 {
   grid-template-columns: repeat(3,minmax(0,1fr));
 }
 #game[data-mode=quiz] .choices.level2 { --picture: clamp(68px,21vw,146px); }
@@ -197,7 +197,7 @@ body[data-screen]:not([data-screen=home]) .sign p { display: none; }
 .positionCell:nth-child(4) { grid-column: 3; grid-row: 2; }
 .positionCell:nth-child(5) { grid-column: 2; grid-row: 3; }
 .placementTarget { background: #f9fff4; border: 2px dashed #759e91; color: #537a71; font-size: 1.35rem; }
-.placementChoices { grid-template-columns: repeat(4,minmax(0,1fr)); max-width: 490px; margin: 10px auto 0; }
+.placementChoices { grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: repeat(2,clamp(56px,15vw,84px)); max-width: 490px; margin: 10px auto 0; }
 .placementItem { height: clamp(56px,15vw,84px); touch-action: none; user-select: none; -webkit-user-select: none; }
 .selected, .placementTarget.hover { border-color: var(--active); background: #ccedee; }
 button.correct, button.matched { border: 3px solid var(--correct); background: var(--correct-fill); }

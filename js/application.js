@@ -181,7 +181,7 @@ positionQuestions.push(
  {dir:"oben",object:11,speech:"Der Stern ist oben.",sentence:"Der gelbe Stern ist oben."}
 );
 
-// Placement is intentionally a separate mode: four or six objects, five spatial targets.
+// Placement is intentionally a separate mode: five or six objects, five spatial targets.
 const placementObjects=[
  {icon:"🍎",noun:"Apfel",article:"den",adjective:"roten"},
  {icon:"🎩",noun:"Hut",article:"den",adjective:"schwarzen"},
@@ -249,7 +249,6 @@ function bindControls() {
     clearTimeout(state.wrongAnswerWatchdog);
     state.wrongAnswerWatchdog = null;
     state.audioBusy = false;
-    placementGame.placementLocked = false;
     el("message").textContent = "";
     speak(currentTaskSpeech(), {onEnd: clearWrongHighlight});
   });

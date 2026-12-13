@@ -1,83 +1,199 @@
 import { BaseGame } from "./BaseGame.js";
 
+const arrows = {oben:"↑", unten:"↓", links:"←", rechts:"→", mitte:"•"};
+
 export class PlacementGame extends BaseGame {
-constructor(context){super(context);}
+  placementRound = [];
+  occupied = new Map();
+  available = new Set();
+  placementStep = 0;
+  placementSelected = null;
+  placementPointer = null;
+  placementDone = false;
 
-placementRound=[];
-placementStep=0;
-placementScore=0;
-placementDone=false;
-placementSelected=null;
-placementLocked=false;
-placementPointer=null;
-placementSpeech(){
-const { stopAudio, speak, playWrong, giveFeedback, placementPicture, placementSpeech, startPlacement, renderPlacement, targetAt, selectPlacement, placeSelected, nextPlacement, scheduleAdvance, next, finishGame, el, shuffled, positionDirections, placementObjects, placementPhrases, state } = this.context;
+  get placementScore() { return this.occupied.size; }
 
- const q=this.placementRound[this.placementStep],o=placementObjects[q.object];
- return "Lege "+o.article+" "+(state.difficulty===2?o.adjective+" ":"")+o.noun+" "+placementPhrases[q.dir]+".";
-}
-startPlacement(){
-const { stopAudio, speak, playWrong, giveFeedback, placementPicture, placementSpeech, startPlacement, renderPlacement, targetAt, selectPlacement, placeSelected, nextPlacement, scheduleAdvance, next, finishGame, el, shuffled, positionDirections, placementObjects, placementPhrases, state } = this.context;
+  generateRound() {
+    const {shuffled, positionDirections, placementObjects, state} = this.context;
+    const pool = shuffled(placementObjects.map((_, index) => index));
+    const directions = shuffled(positionDirections);
+    this.placementRound = directions.map(({id}, index) => ({dir:id, object:pool[index]}));
+    const size = directions.length + (state.difficulty === 2 ? 1 : 0);
+    this.available = new Set(shuffled(pool.slice(0, size)));
+    this.occupied.clear();
+    this.placementStep = 0;
+    this.placementSelected = null;
+    this.placementDone = false;
+    state.score = 0;
+  }
 
- const objects=shuffled(placementObjects.map((_,i)=>i));
- this.placementRound=shuffled(positionDirections).map((dir,i)=>({dir:dir.id,object:objects[i]}));this.placementStep=0;this.placementScore=0;renderPlacement();
-}
-renderPlacement(){
-const { stopAudio, speak, playWrong, giveFeedback, placementPicture, placementSpeech, startPlacement, renderPlacement, targetAt, selectPlacement, placeSelected, nextPlacement, scheduleAdvance, next, finishGame, el, shuffled, positionDirections, placementObjects, placementPhrases, state } = this.context;
+  placementSpeech() {
+    const {placementObjects, placementPhrases, state} = this.context;
+    const question = this.placementRound[this.placementStep];
+    if (!question) return "";
+    const item = placementObjects[question.object];
+    const adjective = state.difficulty === 2 ? item.adjective + " " : "";
+    return "Lege " + item.article + " " + adjective + item.noun + " " + placementPhrases[question.dir] + ".";
+  }
 
- stopAudio();state.audioBusy=false;this.placementLocked=false;this.placementDone=false;this.placementSelected=null;this.placementPointer=null;
- el("positionBoard").classList.add("hide");el("sceneCanvas").classList.add("hide");el("choices").classList.add("hide");
- el("placementArea").classList.remove("hide");el("listen").classList.remove("hide");el("spokenText").classList.add("hide");
- el("heading").textContent="KAM TO PATŘÍ?";
- el("count").textContent=(this.placementStep+1)+" / "+this.placementRound.length;el("stars").textContent=this.placementScore;
- el("bar").style.width=this.placementStep/this.placementRound.length*100+"%";el("next").classList.add("hide");el("message").textContent="POSLOUCHEJ A PŘESUŇ";
- const q=this.placementRound[this.placementStep],board=el("placementBoard"),choices=el("placementChoices");
- board.replaceChildren();choices.replaceChildren();
- choices.classList.toggle("level2", state.difficulty === 2);
- positionDirections.forEach(d=>{
-  const target=document.createElement("button");target.className="positionCell placementTarget";target.dataset.dir=d.id;
-  target.setAttribute("aria-label",d.label);target.textContent=({oben:"↑",unten:"↓",links:"←",rechts:"→",mitte:"•"})[d.id];
-  target.addEventListener("click",()=>placeSelected(d.id,target));
-  board.appendChild(target);
- });
- shuffled(this.placementRound.map(q=>q.object)).forEach(i=>{
-  const b=document.createElement("button");b.className="placementItem";b.innerHTML=placementPicture(placementObjects[i]);
-  b.dataset.object=String(i);b.setAttribute("aria-label",placementObjects[i].noun==="Fußball"?"fotbalový míč – Fußball":placementObjects[i].noun);
-  b.addEventListener("click",()=>selectPlacement(i,b));
-  b.addEventListener("pointerdown",e=>{if(this.placementLocked||this.placementDone)return;b.setPointerCapture(e.pointerId);this.placementPointer={id:e.pointerId,x:e.clientX,y:e.clientY,i,button:b,moved:false};});
-  b.addEventListener("pointermove",e=>{if(!this.placementPointer||this.placementPointer.id!==e.pointerId)return;
-   if(Math.hypot(e.clientX-this.placementPointer.x,e.clientY-this.placementPointer.y)>12){this.placementPointer.moved=true;this.placementSelected=i;b.classList.add("selected");}
-   if(this.placementPointer.moved){document.querySelectorAll(".placementTarget").forEach(t=>t.classList.toggle("hover",!!targetAt(e.clientX,e.clientY)&&t===targetAt(e.clientX,e.clientY)));}});
-  b.addEventListener("pointerup",e=>{if(!this.placementPointer||this.placementPointer.id!==e.pointerId)return;
-   const moved=this.placementPointer.moved;this.placementPointer=null;document.querySelectorAll(".placementTarget").forEach(t=>t.classList.remove("hover"));
-   if(moved){const t=targetAt(e.clientX,e.clientY);if(t)placeSelected(t.dataset.dir,t);}});
-  b.addEventListener("pointercancel",()=>{this.placementPointer=null;document.querySelectorAll(".placementTarget").forEach(t=>t.classList.remove("hover"))});
-  choices.appendChild(b);
- });
- speak(placementSpeech());
-}
-targetAt(x,y){
-const { stopAudio, speak, playWrong, giveFeedback, placementPicture, placementSpeech, startPlacement, renderPlacement, targetAt, selectPlacement, placeSelected, nextPlacement, scheduleAdvance, next, finishGame, el, shuffled, positionDirections, placementObjects, placementPhrases, state } = this.context;
-return [...document.querySelectorAll(".placementTarget")].find(t=>{const r=t.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom})}
-selectPlacement(i,b){
-const { stopAudio, speak, playWrong, giveFeedback, placementPicture, placementSpeech, startPlacement, renderPlacement, targetAt, selectPlacement, placeSelected, nextPlacement, scheduleAdvance, next, finishGame, el, shuffled, positionDirections, placementObjects, placementPhrases, state } = this.context;
-if(this.placementLocked||this.placementDone)return;this.placementSelected=i;el("placementChoices").querySelectorAll(".placementItem").forEach(x=>x.classList.toggle("selected",x===b))}
-placeSelected(dir,target){
-const { stopAudio, speak, playWrong, giveFeedback, placementPicture, placementSpeech, startPlacement, renderPlacement, targetAt, selectPlacement, placeSelected, nextPlacement, scheduleAdvance, next, finishGame, el, shuffled, positionDirections, placementObjects, placementPhrases, state } = this.context;
+  startPlacement() {
+    const {cancelAdvance, clearWrongHighlight, stopAudio, state} = this.context;
+    cancelAdvance();
+    clearWrongHighlight();
+    stopAudio();
+    this.endPointer();
+    state.audioBusy = false;
+    this.generateRound();
+    this.renderPlacement();
+    this.prompt();
+  }
 
- if(this.placementSelected===null||this.placementLocked||this.placementDone||target.disabled)return;
- const q=this.placementRound[this.placementStep],selected=this.placementSelected;
- const item=el("placementChoices").querySelector('[data-object="'+selected+'"]');
- if(selected===q.object&&dir===q.dir){
-  this.placementDone=true;this.placementScore++;target.innerHTML=placementPicture(placementObjects[selected]);target.classList.add("correct");target.disabled=true;item?.remove();this.placementSelected=null;
-  el("stars").textContent=this.placementScore;el("bar").style.width=(this.placementStep+1)/this.placementRound.length*100+"%";
-  giveFeedback(true);scheduleAdvance();el("next").textContent=this.placementStep===this.placementRound.length-1?"VÝSLEDEK":"DÁL";el("next").classList.remove("hide");
- }else{
-  const wrongWord=selected!==q.object?placementObjects[selected].noun:({oben:"oben",unten:"unten",links:"links",rechts:"rechts",mitte:"in der Mitte"})[dir];
-  this.placementLocked=false;playWrong(wrongWord,{highlight:target});
- }
-}
-nextPlacement(){
-const { stopAudio, speak, playWrong, giveFeedback, placementPicture, placementSpeech, startPlacement, renderPlacement, targetAt, selectPlacement, placeSelected, nextPlacement, scheduleAdvance, next, finishGame, el, shuffled, positionDirections, placementObjects, placementPhrases, state } = this.context;
-if(!this.placementDone)return;this.placementStep++;if(this.placementStep<this.placementRound.length){stopAudio();state.audioBusy=false;this.placementDone=false;this.placementLocked=false;this.placementSelected=null;this.placementPointer=null;el("count").textContent=(this.placementStep+1)+" / "+this.placementRound.length;el("next").classList.add("hide");el("message").textContent="POSLOUCHEJ A PŘESUŇ";speak(placementSpeech());}else{state.score=this.placementScore;finishGame(this.placementRound.length)}}
+  prompt() {
+    this.context.el("message").textContent = "POSLOUCHEJ A PŘESUŇ";
+    this.context.speak(this.placementSpeech());
+  }
+
+  updateProgress() {
+    const {el, state} = this.context;
+    const total = this.placementRound.length;
+    state.score = this.placementScore;
+    el("count").textContent = state.score + " / " + total;
+    el("stars").textContent = state.score;
+    el("bar").style.width = (100 * state.score / total) + "%";
+  }
+
+  renderPlacement() {
+    const {el, positionDirections, placementObjects, placementPicture} = this.context;
+    for (const id of ["positionBoard","sceneCanvas","choices","next","spokenText"]) el(id).classList.add("hide");
+    el("placementArea").classList.remove("hide");
+    el("listen").classList.remove("hide");
+    el("heading").textContent = "KAM TO PATŘÍ?";
+    this.updateProgress();
+    const board = el("placementBoard");
+    const choices = el("placementChoices");
+    board.replaceChildren();
+    choices.replaceChildren();
+    for (const {id,label} of positionDirections) {
+      const target = document.createElement("button");
+      target.className = "positionCell placementTarget";
+      target.dataset.dir = id;
+      target.setAttribute("aria-label", label);
+      target.textContent = arrows[id];
+      target.addEventListener("click", () => this.placeSelected(id,target));
+      board.append(target);
+    }
+    for (const index of this.available) {
+      const item = placementObjects[index];
+      const button = document.createElement("button");
+      button.className = "placementItem";
+      button.innerHTML = placementPicture(item);
+      button.dataset.object = index;
+      button.setAttribute("aria-label", item.noun === "Fußball" ? "fotbalový míč – Fußball" : item.noun);
+      button.addEventListener("click", () => this.selectPlacement(index,button));
+      this.bindDrag(button,index);
+      choices.append(button);
+    }
+  }
+
+  targetAt(x,y) {
+    return document.elementFromPoint(x,y)?.closest(".placementTarget");
+  }
+
+  endPointer() {
+    this.placementPointer?.hover?.classList.remove("hover");
+    this.placementPointer = null;
+  }
+
+  destroy() {
+    super.destroy();
+    this.endPointer();
+    this.placementSelected = null;
+  }
+
+  bindDrag(button,index) {
+    button.addEventListener("pointerdown", event => {
+      if (!event.isPrimary || event.button !== 0 || this.placementDone || this.placementPointer) return;
+      button.setPointerCapture(event.pointerId);
+      this.placementPointer = {id:event.pointerId, x:event.clientX, y:event.clientY, moved:false};
+    });
+    button.addEventListener("pointermove", event => {
+      const pointer = this.placementPointer;
+      if (pointer?.id !== event.pointerId) return;
+      if (!pointer.moved) {
+        if (Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y) <= 12) return;
+        pointer.moved = true;
+        this.selectPlacement(index,button);
+      }
+      pointer.hover?.classList.remove("hover");
+      pointer.hover = this.targetAt(event.clientX,event.clientY);
+      pointer.hover?.classList.add("hover");
+    });
+    button.addEventListener("pointerup", event => {
+      const pointer = this.placementPointer;
+      if (pointer?.id !== event.pointerId) return;
+      this.endPointer();
+      if (!pointer.moved) return;
+      const target = this.targetAt(event.clientX,event.clientY);
+      if (target) this.placeSelected(target.dataset.dir,target);
+    });
+    for (const type of ["pointercancel","lostpointercapture"]) {
+      button.addEventListener(type, event => {
+        if (this.placementPointer?.id === event.pointerId) this.endPointer();
+      });
+    }
+  }
+
+  selectPlacement(index,button) {
+    if (this.placementDone || !this.available.has(index)) return;
+    this.placementSelected = index;
+    for (const item of this.context.el("placementChoices").children) {
+      item.classList.toggle("selected", item === button);
+    }
+  }
+
+  evaluatePlacement(selected,dir) {
+    if (this.occupied.has(dir)) return "occupied";
+    const question = this.placementRound[this.placementStep];
+    if (selected !== question.object) return dir === question.dir ? "object" : "both";
+    return dir === question.dir ? "correct" : "direction";
+  }
+
+  placeSelected(dir,target) {
+    const {el,placementObjects,placementPicture,playWrong,giveFeedback,scheduleAdvance} = this.context;
+    const selected = this.placementSelected;
+    if (this.placementDone || !this.available.has(selected)) return;
+    const result = this.evaluatePlacement(selected,dir);
+    const object = placementObjects[selected];
+    if (result !== "correct") {
+      const sayDirection = result === "occupied" || result === "direction";
+      const direction = dir === "mitte" ? "in der Mitte" : dir;
+      playWrong(sayDirection ? direction : object.noun, {highlight:target});
+      return;
+    }
+    this.placementDone = true;
+    this.occupied.set(dir,selected);
+    this.available.delete(selected);
+    this.placementSelected = null;
+    target.innerHTML = placementPicture(object);
+    target.classList.add("correct");
+    target.setAttribute("aria-label", target.getAttribute("aria-label") + " – " + object.noun);
+    // Keep an empty grid slot so the remaining choices stay under the same fingers.
+    const slot = document.createElement("span");
+    slot.setAttribute("aria-hidden","true");
+    el("placementChoices").querySelector('[data-object="'+selected+'"]').replaceWith(slot);
+    this.updateProgress();
+    giveFeedback(true);
+    scheduleAdvance();
+  }
+
+  nextPlacement() {
+    if (!this.placementDone) return;
+    this.placementStep = this.placementScore;
+    if (this.placementScore === this.placementRound.length) {
+      this.context.finishGame(this.placementRound.length);
+      return;
+    }
+    this.placementDone = false;
+    this.prompt();
+  }
 }
