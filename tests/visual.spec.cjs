@@ -134,15 +134,16 @@ test('place an item by tapping and by dragging', async ({page,browserName}, info
   await openMenu(page);
   await mute(page);
   await enter(page, 'placement');
-  await expect(page.locator('.placementItem')).toHaveCount(4);
+  await expect(page.locator('.placementItem')).toHaveCount(5);
   const actions = browserName === 'chromium' ? ['tap','drag','touch-drag'] : ['tap','drag'];
-  for (const action of actions) {
+  for (const [step,action] of actions.entries()) {
     const q = await page.evaluate(async () => {
       const {placementGame:g} = await import('./js/application.js');
       return g.placementRound[g.placementStep];
     });
     const item = page.locator('.placementItem[data-object="'+q.object+'"]');
     const target = page.locator('.placementTarget[data-dir="'+q.dir+'"]');
+    const src = await item.locator('img').getAttribute('src');
     if (action === 'tap') {
       if (info.project.use.hasTouch) { await item.tap(); await target.tap(); }
       else { await item.click(); await target.click(); }
@@ -166,8 +167,9 @@ test('place an item by tapping and by dragging', async ({page,browserName}, info
       await finger.detach();
     }
     await expect(target).toHaveClass(/correct/);
-    await expect(target.locator('img')).toHaveAttribute('src',await item.locator('img').getAttribute('src'));
-    await page.locator('#next').click();
+    await expect(target.locator('img')).toHaveAttribute('src',src);
+    await expect(item).toHaveCount(0);
+    await expect.poll(()=>page.evaluate(async()=> (await import('./js/application.js')).placementGame.placementStep)).toBe(step+1);
   }
 });
 
@@ -297,4 +299,59 @@ test('memory mismatch resets both cards and all four pairs lead to the reward', 
   }
   await page.locator('#next').click();
   await expect(page.locator('#result')).toHaveText('4 / 4');
+});
+
+test('fill five positions, protect progress, restart and cancel pending advance', async ({page}) => {
+  test.setTimeout(60000);
+  await openMenu(page);
+  await mute(page);
+  await page.locator('#level2').click();
+  await enter(page,'placement');
+  const round = await page.evaluate(async()=> (await import('./js/application.js')).placementGame.placementRound);
+  const item = id => page.locator('.placementItem[data-object="'+id+'"]');
+  const target = dir => page.locator('.placementTarget[data-dir="'+dir+'"]');
+  const ids = await page.locator('.placementItem').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.object)));
+  const extra = ids.find(id=>round.every(q=>q.object!==id));
+  const slot = () => item(extra).evaluate(el=>[el.offsetLeft,el.offsetTop,el.offsetWidth,el.offsetHeight]);
+  const box = await slot();
+  async function progress(n) {
+    await expect(page.locator('#count')).toHaveText(n+' / 5');
+    await expect(page.locator('#stars')).toHaveText(String(n));
+    expect(await page.locator('#bar').evaluate(el=>el.style.width)).toBe(n*20+'%');
+    await expect(page.locator('.placementTarget.correct')).toHaveCount(n);
+    await expect(page.locator('.placementItem')).toHaveCount(6-n);
+  }
+  await progress(0);
+  for (const [i,q] of round.entries()) {
+    if (i===1) {
+      const first = target(round[0].dir);
+      const html = await first.innerHTML();
+      for (const [id,dir] of [[extra,q.dir],[extra,round[2].dir],[q.object,round[2].dir],[q.object,round[0].dir]]) {
+        await item(id).click();
+        await target(dir).click();
+        await progress(1);
+        expect(await first.innerHTML()).toBe(html);
+      }
+    }
+    await item(q.object).click();
+    await target(q.dir).dblclick();
+    await progress(i+1);
+    await expect(item(q.object)).toHaveCount(0);
+    expect(await slot()).toEqual(box);
+    if(i<4) await expect.poll(()=>page.evaluate(async()=> (await import('./js/application.js')).placementGame.placementStep)).toBe(i+1);
+  }
+  await expect(page.locator('#finish')).toBeVisible();
+  await expect(page.locator('#result')).toHaveText('5 / 5');
+  await page.locator('#retry').click();
+  await progress(0);
+  const q = await page.evaluate(async()=> (await import('./js/application.js')).placementGame.placementRound[0]);
+  await item(q.object).click();
+  await target(q.dir).click();
+  await progress(1);
+  await page.locator('#back').click();
+  await page.locator('#level1').click();
+  await enter(page,'placement');
+  await page.waitForTimeout(3200);
+  await expect(page.locator('.placementItem')).toHaveCount(5);
+  await expect(page.locator('#count')).toHaveText('0 / 5');
 });
