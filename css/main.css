@@ -156,6 +156,10 @@ body[data-screen]:not([data-screen=home]) .sign p { display: none; }
 .speaker { background: var(--gold); border-color: #cc9b4f; }
 .speaker img { width: 30px; height: 27px; object-fit: contain; }
 .choices { grid-template-columns: repeat(2,minmax(0,1fr)); max-width: 600px; margin: auto; }
+#game[data-mode=quiz] .choices.level2, .placementChoices.level2 {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
+#game[data-mode=quiz] .choices.level2 { --picture: clamp(68px,21vw,146px); }
 .choice, .positionCell, .placementItem {
   min-width: 0; display: grid; place-items: center; background: #fff;
   border: 2px solid var(--edge); padding: 7px; border-radius: var(--radius);

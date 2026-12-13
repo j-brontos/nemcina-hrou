@@ -33,13 +33,14 @@ const { stopAudio, speak, playWrong, giveFeedback, placementPicture, placementSp
  el("bar").style.width=this.placementStep*10+"%";el("next").classList.add("hide");el("message").textContent="POSLOUCHEJ A PŘESUŇ";
  const q=this.placementRound[this.placementStep],board=el("placementBoard"),choices=el("placementChoices");
  board.replaceChildren();choices.replaceChildren();
+ choices.classList.toggle("level2", state.difficulty === 2);
  positionDirections.forEach(d=>{
   const target=document.createElement("button");target.className="positionCell placementTarget";target.dataset.dir=d.id;
   target.setAttribute("aria-label",d.label);target.textContent=({oben:"↑",unten:"↓",links:"←",rechts:"→",mitte:"•"})[d.id];
   target.addEventListener("click",()=>placeSelected(d.id,target));
   board.appendChild(target);
  });
- const alternatives=shuffled(placementObjects.map((_,i)=>i).filter(i=>i!==q.object)).slice(0,3);
+ const alternatives=shuffled(placementObjects.map((_,i)=>i).filter(i=>i!==q.object)).slice(0, this.choiceCount - 1);
  shuffled([q.object,...alternatives]).forEach(i=>{
   const b=document.createElement("button");b.className="placementItem";b.innerHTML=placementPicture(placementObjects[i]);
   b.dataset.object=String(i);b.setAttribute("aria-label",placementObjects[i].noun==="Fußball"?"fotbalový míč – Fußball":placementObjects[i].noun);
