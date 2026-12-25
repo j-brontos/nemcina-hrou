@@ -1,7 +1,7 @@
 const {test,expect}=require('@playwright/test');
 for(const level of [1,2])for(const mode of ['quiz','explore','memory','scene','position','placement'])test(mode+' level '+level,async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('/');await expect(page.locator('#topics .topic')).toHaveCount(16);
+ await page.goto('/');await expect(page.locator('#topics .topic')).toHaveCount(18);
  await page.locator('#level'+level).click();
  await page.locator('[data-mode="'+mode+'"]').click();
  if(['position','placement'].includes(mode))await page.locator('#positionStart').click();else await page.locator('#topics .topic').first().click();
@@ -38,7 +38,7 @@ for(const level of [1,2])for(const mode of ['quiz','explore','memory','scene'])f
  for(const image of await page.locator('#game img.learningArt:visible').all())await expect.poll(()=>image.evaluate(i=>i.complete&&i.naturalWidth>0)).toBe(true);
  expect(errors).toEqual([]);
 });
-test('worksheet rhymes have individual line buttons',async({page})=>{await page.goto('/');await page.locator('#rhymesButton').click();await expect(page.locator('.rhymeCard')).toHaveCount(9);await expect(page.locator('.rhymeCard').nth(4).locator('.rhymeLine')).toHaveCount(8);await expect(page.locator('.rhymeCard').nth(5).locator('.rhymeLine')).toHaveCount(6);await expect(page.locator('.rhymeCard').nth(6).locator('.rhymeLine')).toHaveCount(8);await expect(page.locator('.rhymeCard').nth(7).locator('.rhymeLine')).toHaveCount(7);await expect(page.locator('.rhymeCard').nth(8).locator('.rhymeLine')).toHaveCount(4)});
+test('worksheet rhymes have individual line buttons',async({page})=>{await page.goto('/');await page.locator('#rhymesButton').click();await expect(page.locator('.rhymeCard')).toHaveCount(10);await expect(page.locator('.rhymeCard').nth(4).locator('.rhymeLine')).toHaveCount(8);await expect(page.locator('.rhymeCard').nth(5).locator('.rhymeLine')).toHaveCount(6);await expect(page.locator('.rhymeCard').nth(6).locator('.rhymeLine')).toHaveCount(8);await expect(page.locator('.rhymeCard').nth(7).locator('.rhymeLine')).toHaveCount(7);await expect(page.locator('.rhymeCard').nth(8).locator('.rhymeLine')).toHaveCount(4)});
 
 test('color all objects with a tap, retry immediately and restart safely',async({page},info)=>{
   test.setTimeout(80000);
@@ -55,7 +55,7 @@ test('color all objects with a tap, retry immediately and restart safely',async(
   const button=color=>page.locator('#paintPalette [aria-label="'+color+'"]');
   const obj=id=>page.locator('#paintDrawing #'+id);
   await press(page.locator('.mode[data-mode=paint]'));
-  for(const name of ['zoo','christmas','forest','room','farm']){
+  for(const name of ['zoo','christmas','forest','room','farm','nativity']){
     await press(page.locator('[data-scene="'+name+'"]'));
     await expect(page.locator('.paintObject').first()).toBeVisible();
     const q=await task();await press(obj(q.id));await expect(page.locator('#stars')).toHaveText('0');
