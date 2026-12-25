@@ -20,6 +20,11 @@ export class PlacementGame extends BaseGame {
     this.placementRound = directions.map(({id}, index) => ({dir:id, object:pool[index]}));
     const size = directions.length + (state.difficulty === 2 ? 1 : 0);
     this.available = new Set(shuffled(pool.slice(0, size)));
+    this.resetPlacement();
+  }
+
+  resetPlacement() {
+    const {state} = this.context;
     this.occupied.clear();
     this.placementStep = 0;
     this.placementSelected = null;
@@ -159,24 +164,19 @@ export class PlacementGame extends BaseGame {
   }
 
   placeSelected(dir,target) {
-    const {el,placementObjects,placementPicture,playWrong,giveFeedback,scheduleAdvance} = this.context;
+    const {el,giveFeedback,scheduleAdvance} = this.context;
     const selected = this.placementSelected;
     if (this.placementDone || !this.available.has(selected)) return;
     const result = this.evaluatePlacement(selected,dir);
-    const object = placementObjects[selected];
     if (result !== "correct") {
-      const sayDirection = result === "occupied" || result === "direction";
-      const direction = dir === "mitte" ? "in der Mitte" : dir;
-      playWrong(sayDirection ? direction : object.noun, {highlight:target});
+      this.rejectPlacement(result,selected,dir,target);
       return;
     }
     this.placementDone = true;
     this.occupied.set(dir,selected);
     this.available.delete(selected);
     this.placementSelected = null;
-    target.innerHTML = placementPicture(object);
-    target.classList.add("correct");
-    target.setAttribute("aria-label", target.getAttribute("aria-label") + " – " + object.noun);
+    this.markPlacement(selected,target);
     // Keep an empty grid slot so the remaining choices stay under the same fingers.
     const slot = document.createElement("span");
     slot.setAttribute("aria-hidden","true");
@@ -186,11 +186,30 @@ export class PlacementGame extends BaseGame {
     scheduleAdvance();
   }
 
+  rejectPlacement(result,selected,dir,target) {
+    const {placementObjects,playWrong} = this.context;
+    const sayDirection = result === "occupied" || result === "direction";
+    const direction = dir === "mitte" ? "in der Mitte" : dir;
+    playWrong(sayDirection ? direction : placementObjects[selected].noun, {highlight:target});
+  }
+
+  markPlacement(selected,target) {
+    const {placementObjects,placementPicture} = this.context;
+    const object = placementObjects[selected];
+    target.innerHTML = placementPicture(object);
+    target.classList.add("correct");
+    target.setAttribute("aria-label", target.getAttribute("aria-label") + " – " + object.noun);
+  }
+
+  finishPlacement() {
+    this.context.finishGame(this.placementRound.length);
+  }
+
   nextPlacement() {
     if (!this.placementDone) return;
     this.placementStep = this.placementScore;
     if (this.placementScore === this.placementRound.length) {
-      this.context.finishGame(this.placementRound.length);
+      this.finishPlacement();
       return;
     }
     this.placementDone = false;

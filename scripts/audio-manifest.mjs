@@ -1,10 +1,12 @@
 import {coloringSpeech} from "../js/data/coloringScenes.js";
 import {hotspots} from "../js/data/nativity.js";
+import {assignmentSpeech} from "../js/data/numberAssignment.js";
 const node=()=>({dataset:{},addEventListener(){},replaceChildren(){},appendChild(){},append(){},setAttribute(){},classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}}});
 globalThis.document={getElementById:node,querySelectorAll:()=>[],createElement:node};
 const a=await import('../js/application.js');
 const words=new Map();
 const add=(text,lang='de')=>{if(text)words.set(text,lang)};
+for(const clip of assignmentSpeech([...a.numberGame.pools.values()].flat()))add(clip);
 for(const spot of hotspots)for(const prompt of spot.prompts)add(prompt);
 for(const speech of coloringSpeech())add(speech);
 for(const e of a.vocabulary)add(e.de);

@@ -26,6 +26,7 @@ el("spokenText").classList.remove("hide")}
 currentTaskSpeech(){
 const { audioManager, memoryGame, sceneGame, placementGame, stopAudio, speak, clearWrongHighlight, itemsForTopic, render, renderExplore, startMemory, startScene, nextScene, startPosition, positionSpeech, nextPosition, placementSpeech, startPlacement, nextPlacement, cancelAdvance, scheduleAdvance, showWord, currentTaskSpeech, playInstructions, display, topicsUI, start, next, startPositionFromHome, setDifficulty, finishGame, showRhymes, topics, el, shuffled, gameInstructions, rhymes, state } = this.context;
 
+ if(state.mode==="assignment")return this.context.numberGame.placementSpeech();
  if(state.mode==="paint")return this.context.coloringGame.task;
  if(state.mode==="placement")return placementSpeech();
  if(state.mode==="position")return positionSpeech();
@@ -43,8 +44,11 @@ if (!el("home").classList.contains("hide")) {
   this.homeControl = document.activeElement;
 }
 el("paintArea").classList.add("hide");
-for(const game of [this.context.coloringGame,this.context.quizGame,this.context.exploreGame,this.context.memoryGame,this.context.sceneGame,this.context.positionGame,this.context.placementGame])game.destroy();clearWrongHighlight();cancelAdvance();clearTimeout(state.wrongAnswerWatchdog);state.wrongAnswerWatchdog=null;stopAudio();state.audioBusy=false;if(id!=="game")el("spokenText").classList.add("hide");for(const name of ["home","game","finish","rhymes"])el(name).classList.toggle("hide",name!==id);if(id!=="game"){el("positionBoard").classList.add("hide");el("placementArea").classList.add("hide")}
+for(const game of [this.context.numberGame,this.context.coloringGame,this.context.quizGame,this.context.exploreGame,this.context.memoryGame,this.context.sceneGame,this.context.positionGame,this.context.placementGame])game.destroy();clearWrongHighlight();cancelAdvance();clearTimeout(state.wrongAnswerWatchdog);state.wrongAnswerWatchdog=null;stopAudio();state.audioBusy=false;if(id!=="game")el("spokenText").classList.add("hide");for(const name of ["home","game","finish","rhymes"])el(name).classList.toggle("hide",name!==id);if(id!=="game"){el("positionBoard").classList.add("hide");el("placementArea").classList.add("hide")}
 document.body.dataset.screen = id;
+document.body.classList.toggle("assigning",id==="game" && state.mode==="assignment");
+el("placementChoices").classList.remove("hide");
+el("numberFinish").classList.add("hide");
 el("game").dataset.mode = state.mode;
 const focus = id === "home" ? this.homeControl : el(id).querySelector("button");
 focus?.focus({preventScroll: true});
@@ -54,11 +58,16 @@ topicsUI(){
 const { audioManager, memoryGame, sceneGame, placementGame, stopAudio, speak, clearWrongHighlight, itemsForTopic, render, renderExplore, startMemory, startScene, nextScene, startPosition, positionSpeech, nextPosition, placementSpeech, startPlacement, nextPlacement, cancelAdvance, scheduleAdvance, showWord, currentTaskSpeech, playInstructions, display, topicsUI, start, next, startPositionFromHome, setDifficulty, finishGame, showRhymes, topics, el, shuffled, gameInstructions, rhymes, state } = this.context;
 const area = el("topics");
 area.replaceChildren();
-topics.forEach((topic, index) => {
+const assignment=state.mode==="assignment";
+const list=topics.map((topic,index)=>({topic,index}));
+if(assignment) list.unshift({topic:{title:"SMÍŠENÁ SLOVNÍ ZÁSOBA"},index:-1});
+list.forEach(({topic,index})=>{
+  if(assignment && !this.context.numberGame.pools.has(index))return;
   const button = document.createElement("button");
   button.className = "topic";
   const picture = document.createElement("span");
-  const entries = lessonPreviews[index];
+  const entries = index===-1 ? [["der Apfel"],["der Stern"],["der Esel"]] : lessonPreviews[index];
+  button.dataset.topic=index;
   picture.className = entries.length > 1 ? "picture multi" : "picture";
   for (const word of entries) {
     const part = document.createElement("span");
@@ -76,16 +85,23 @@ topics.forEach((topic, index) => {
 
 start(i){
 const { audioManager, memoryGame, sceneGame, placementGame, stopAudio, speak, clearWrongHighlight, itemsForTopic, render, renderExplore, startMemory, startScene, nextScene, startPosition, positionSpeech, nextPosition, placementSpeech, startPlacement, nextPlacement, cancelAdvance, scheduleAdvance, showWord, currentTaskSpeech, playInstructions, display, topicsUI, start, next, startPositionFromHome, setDifficulty, finishGame, showRhymes, topics, el, shuffled, gameInstructions, rhymes, state } = this.context;
+if(state.mode==="assignment"){
+  state.topicIndex=i;
+  state.reset();
+  display("game");
+  this.context.numberGame.startPlacement();
+  return;
+}
 clearWrongHighlight();cancelAdvance();stopAudio();state.audioBusy=false;state.topicIndex=i;state.reset(shuffled(itemsForTopic(i)).slice(0,6));display("game");if(state.mode==="position")startPosition();else if(state.mode==="placement")startPlacement();else if(state.mode==="memory")startMemory();else if(state.mode==="explore")renderExplore();else if(state.mode==="scene")startScene();else{render();speak(state.round[state.step][0])}}
 next(){
 const { audioManager, memoryGame, sceneGame, placementGame, stopAudio, speak, clearWrongHighlight, itemsForTopic, render, renderExplore, startMemory, startScene, nextScene, startPosition, positionSpeech, nextPosition, placementSpeech, startPlacement, nextPlacement, cancelAdvance, scheduleAdvance, showWord, currentTaskSpeech, playInstructions, display, topicsUI, start, next, startPositionFromHome, setDifficulty, finishGame, showRhymes, topics, el, shuffled, gameInstructions, rhymes, state } = this.context;
-clearWrongHighlight();cancelAdvance();stopAudio();state.audioBusy=false;if(state.mode==="placement"){nextPlacement();return}if(state.mode==="position"){nextPosition();return}if(state.mode==="scene"){nextScene();return}if(state.mode==="memory"){state.score=memoryGame.pairsFound;finishGame(4);return}state.step++;if(state.step<state.round.length){render();speak(state.round[state.step][0]);return}el("bar").style.width="100%";try{const key="nemcina-hrou-"+state.difficulty+"-"+state.topicIndex;localStorage.setItem(key,String(Math.max(state.score,Number(localStorage.getItem(key)||0))))}catch(e){}el("result").textContent=state.score+" / "+state.round.length;display("finish");speak("Sehr gut!")}
+clearWrongHighlight();cancelAdvance();stopAudio();state.audioBusy=false;if(state.mode==="assignment"){this.context.numberGame.nextPlacement();return}if(state.mode==="placement"){nextPlacement();return}if(state.mode==="position"){nextPosition();return}if(state.mode==="scene"){nextScene();return}if(state.mode==="memory"){state.score=memoryGame.pairsFound;finishGame(4);return}state.step++;if(state.step<state.round.length){render();speak(state.round[state.step][0]);return}el("bar").style.width="100%";try{const key="nemcina-hrou-"+state.difficulty+"-"+state.topicIndex;localStorage.setItem(key,String(Math.max(state.score,Number(localStorage.getItem(key)||0))))}catch(e){}el("result").textContent=state.score+" / "+state.round.length;display("finish");speak("Sehr gut!")}
 startPositionFromHome(){
 const { audioManager, memoryGame, sceneGame, placementGame, stopAudio, speak, clearWrongHighlight, itemsForTopic, render, renderExplore, startMemory, startScene, nextScene, startPosition, positionSpeech, nextPosition, placementSpeech, startPlacement, nextPlacement, cancelAdvance, scheduleAdvance, showWord, currentTaskSpeech, playInstructions, display, topicsUI, start, next, startPositionFromHome, setDifficulty, finishGame, showRhymes, topics, el, shuffled, gameInstructions, rhymes, state } = this.context;
 stopAudio();display("game");if(state.mode==="placement")startPlacement();else startPosition()}
 setDifficulty(value){
 const { audioManager, memoryGame, sceneGame, placementGame, stopAudio, speak, clearWrongHighlight, itemsForTopic, render, renderExplore, startMemory, startScene, nextScene, startPosition, positionSpeech, nextPosition, placementSpeech, startPlacement, nextPlacement, cancelAdvance, scheduleAdvance, showWord, currentTaskSpeech, playInstructions, display, topicsUI, start, next, startPositionFromHome, setDifficulty, finishGame, showRhymes, topics, el, shuffled, gameInstructions, rhymes, state } = this.context;
-state.difficulty=value;stopAudio();for(const n of [1,2]){const button=el("level"+n);button.classList.toggle("active",n===value);button.setAttribute("aria-pressed",String(n===value))}el("levelHelp").textContent=value===1?"JEDNODUCHÁ SLOVÍČKA A OBRÁZKY":"BAREVNÉ LISTY, ČERNÝ KLOBOUK, SLUNCE SVÍTÍ A DALŠÍ VĚTY"}
+state.difficulty=value;el("numberRange").classList.toggle("hide",state.mode!=="assignment" || value!==2);stopAudio();for(const n of [1,2]){const button=el("level"+n);button.classList.toggle("active",n===value);button.setAttribute("aria-pressed",String(n===value))}el("levelHelp").textContent=value===1?"JEDNODUCHÁ SLOVÍČKA A OBRÁZKY":"BAREVNÉ LISTY, ČERNÝ KLOBOUK, SLUNCE SVÍTÍ A DALŠÍ VĚTY"}
 finishGame(total){
 const { audioManager, memoryGame, sceneGame, placementGame, stopAudio, speak, clearWrongHighlight, itemsForTopic, render, renderExplore, startMemory, startScene, nextScene, startPosition, positionSpeech, nextPosition, placementSpeech, startPlacement, nextPlacement, cancelAdvance, scheduleAdvance, showWord, currentTaskSpeech, playInstructions, display, topicsUI, start, next, startPositionFromHome, setDifficulty, finishGame, showRhymes, topics, el, shuffled, gameInstructions, rhymes, state } = this.context;
 el("result").textContent=state.score+" / "+total;display("finish");speak("Sehr gut!")}

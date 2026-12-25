@@ -14,6 +14,7 @@ import { ExploreGame } from "./classes/ExploreGame.js";
 import { MemoryGame } from "./classes/MemoryGame.js";
 import { SceneGame } from "./classes/SceneGame.js";
 import { PositionGame } from "./classes/PositionGame.js";
+import { NumberAssignmentGame } from "./classes/NumberAssignmentGame.js";
 import { PlacementGame } from "./classes/PlacementGame.js";
 import { Application } from "./classes/Application.js";
 const context={};
@@ -30,12 +31,16 @@ const exploreGame = new ExploreGame(context);
 const memoryGame = new MemoryGame(context);
 const sceneGame = new SceneGame(context);
 const positionGame = new PositionGame(context);
+export const numberGame = new NumberAssignmentGame(context);
 const placementGame = new PlacementGame(context);
 export const coloringGame = new ColoringGame(context);
 const application = new Application(context);
 const stopAudio = audioManager.stopAudio.bind(audioManager);
 const audioFile = audioManager.audioFile.bind(audioManager);
-const speak = audioManager.speak.bind(audioManager);
+function speak(word,options={}) {
+  const task=state.mode==="assignment" ? numberGame.current : null;
+  audioManager.speak(word,task && task.text===word ? {...options,clips:task.clips} : options);
+}
 const playErrorTone = audioManager.playErrorTone.bind(audioManager);
 const clearWrongHighlight = feedbackManager.clearWrongHighlight.bind(feedbackManager);
 const markWrongHighlight = feedbackManager.markWrongHighlight.bind(feedbackManager);
@@ -131,6 +136,7 @@ const el=id=>document.getElementById(id);
 function shuffled(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
 const gameInstructions={
+ assignment:"Poslouchej německé zadání. Vyber správné číslo a přesuň ho na správný obrázek.",
  paint:"Vyber barvu a pak klepni na předmět, který chceš vybarvit.",
  placement:"Poslouchej a přesuň správný obrázek na správné místo.",
  quiz:"Poslouchej německé slovíčko a klepni na správný obrázek.",
@@ -208,7 +214,7 @@ const placementObjects=[
 ];
 const placementPhrases={oben:"nach oben",unten:"nach unten",links:"nach links",rechts:"nach rechts",mitte:"in die Mitte"};
 
-Object.assign(context,{coloringGame,audioManager,feedbackManager,pictureRenderer,vocabularyRepository,quizGame,exploreGame,memoryGame,sceneGame,positionGame,placementGame,application,stopAudio,audioFile,speak,playErrorTone,clearWrongHighlight,markWrongHighlight,playWrong,giveFeedback,isFootball,accessibleWord,placementPicture,pictureMarkup,paintPicture,itemsForTopic,render,choose,renderExplore,startMemory,flipCard,startScene,renderScene,chooseScene,nextScene,startPosition,renderPosition,positionSpeech,choosePosition,nextPosition,placementSpeech,startPlacement,renderPlacement,targetAt,selectPlacement,placeSelected,nextPlacement,cancelAdvance,scheduleAdvance,showWord,currentTaskSpeech,playInstructions,display,topicsUI,start,next,startPositionFromHome,setDifficulty,finishGame,showRhymes,topics,levelTwoItems,el,shuffled,gameInstructions,feedbackMessages,sceneLayouts,positionDirections,positionObjects,positionQuestions,placementObjects,placementPhrases,numberSentences,state});
+Object.assign(context,{numberGame,coloringGame,audioManager,feedbackManager,pictureRenderer,vocabularyRepository,quizGame,exploreGame,memoryGame,sceneGame,positionGame,placementGame,application,stopAudio,audioFile,speak,playErrorTone,clearWrongHighlight,markWrongHighlight,playWrong,giveFeedback,isFootball,accessibleWord,placementPicture,pictureMarkup,paintPicture,itemsForTopic,render,choose,renderExplore,startMemory,flipCard,startScene,renderScene,chooseScene,nextScene,startPosition,renderPosition,positionSpeech,choosePosition,nextPosition,placementSpeech,startPlacement,renderPlacement,targetAt,selectPlacement,placeSelected,nextPlacement,cancelAdvance,scheduleAdvance,showWord,currentTaskSpeech,playInstructions,display,topicsUI,start,next,startPositionFromHome,setDifficulty,finishGame,showRhymes,topics,levelTwoItems,el,shuffled,gameInstructions,feedbackMessages,sceneLayouts,positionDirections,positionObjects,positionQuestions,placementObjects,placementPhrases,numberSentences,state});
 Object.defineProperty(context,'rhymes',{get:()=>rhymes});
 const rhymes=[
  {icon:"🌈",title:"REGENBOGEN",lines:["REGEN, REGEN, KOMM HERBEI,","SONNE SCHEINT, DER HIMMEL FREI.","ROT UND GELB UND GRÜN UND BLAU,","EIN REGENBOGEN – SCHAU, SCHAU, SCHAU!"],speech:"Regen, Regen, komm herbei. Sonne scheint, der Himmel frei. Rot und gelb und grün und blau. Ein Regenbogen, schau, schau, schau!"},
@@ -220,6 +226,19 @@ const rhymes=[
 rhymes.push(...newRhymes, ...winterRhymes, nativityReading);
 function bindControls() {
   loadInterfaceArt();
+  el("numberRetry").addEventListener("click",()=>start(state.topicIndex));
+  el("numberThemes").addEventListener("click",()=>{
+    display("home");
+    el("lessonPanel").scrollIntoView({block:"start"});
+  });
+  el("numberMenu").addEventListener("click",()=>{
+    display("home");
+    window.scrollTo(0,0);
+  });
+  for (const limit of [12,24]) el("range"+limit).addEventListener("click",()=>{
+    numberGame.advanced=limit===24;
+    for(const n of [12,24]) el("range"+n).setAttribute("aria-pressed",String(n===limit));
+  });
   for (const scene of coloringScenes) {
     const button=document.createElement("button");
     button.className="paintTheme";
@@ -244,7 +263,11 @@ function bindControls() {
   const modes = document.querySelectorAll(".mode");
   for (const button of modes) {
     button.addEventListener("click", () => {
+      const wasAssignment=state.mode==="assignment";
+      if (wasAssignment && state.topicIndex===-1) state.topicIndex=0;
       state.mode = button.dataset.mode;
+      if(wasAssignment || state.mode==="assignment") topicsUI();
+      el("numberRange").classList.toggle("hide",state.mode!=="assignment" || state.difficulty!==2);
       stopAudio();
       playInstructions();
       const spatial = ["position", "placement"].includes(state.mode);
