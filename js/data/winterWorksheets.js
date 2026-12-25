@@ -1,3 +1,11 @@
+import {nativity} from './nativity.js';
+import {forms} from './forms.js';
+
+export const synonyms = new Map([
+  ['der Christbaum','der Weihnachtsbaum'],
+  ['die Glaskugel','die Weihnachtskugel']
+]);
+
 // Each row contains natural speech, its Czech meaning and the shared illustration ID.
 // The optional fourth column reserves a contextual illustration for guided listening.
 const zoo = [
@@ -9,6 +17,13 @@ const zoo = [
   ['die Wolke','mrak','wolke'],
 ];
 const christmas = [
+  ['das Herz','srdce','herz'], ['die Laterne','lucerna','laterne'],
+  ['die Glaskugel','skleněná koule','weihnachtskugel',true],
+  ['der Christbaum','vánoční stromeček','weihnachtsbaum',true],
+  ['der Tannenbaum','jedle','tanne'], ['der Tannenzweig','jedlová větvička','zweig'],
+  ['das Türchen','okénko adventního kalendáře','tuerchen'],
+  ['die Flamme','plamen','flamme'], ['das Kerzenlicht','světlo svíčky','kerzenlicht',true],
+  ['der Weihnachtsschmuck','vánoční ozdoby','schmuck',true],
   ['Weihnachten','Vánoce','weihnachten',true], ['der Advent','advent','adventskranz',true],
   ['der Adventskalender','adventní kalendář','adventskalender'],
   ['der Adventskranz','adventní věnec','adventskranz'],
@@ -25,6 +40,11 @@ const christmas = [
   ['der Lebkuchenmann','perníkový panáček','lebkuchenmann'],
 ];
 const nicholas = [
+  ['füllen','naplnit','fuellen',true], ['schenken','darovat','schenken',true],
+  ['bringen','přinést','bringen',true], ['kommen','přijít','kommen',true],
+  ['klingeln','zvonit','klingeln',true], ['das Muster','vzor','muster'],
+  ['gleich','stejný','gleich',true], ['verschieden','rozdílný','verschieden',true],
+  ['leer','prázdný','leer',true], ['voll','plný','voll',true],
   ['der Nikolaus','Mikuláš','nikolaus'], ['der Strumpf','punčocha','strumpf'],
   ['der Lebkuchen','perník','lebkuchen'], ['die Nuss','ořech','nuss'],
   ['der Apfel','jablko','roter-apfel'], ['die Mandarine','mandarinka','mandarine'],
@@ -54,7 +74,15 @@ export const worksheets = [
     ['das große Haus','velký dům','grosse-haus'],
     ['der kalte Schnee','studený sníh','schnee',true], ['Der Schnee fällt.','Padá sníh.','schnee'],
     ['Der Nikolaus kommt.','Mikuláš přichází.','nikolaus'], ['der rote Apfel','červené jablko','roter-apfel'],
-    ['die braune Nuss','hnědý ořech','nuss'], ['der rote Strumpf','červená punčocha','strumpf'],
+    ['die braune Nuss','hnědý ořech','nuss'], ['der rote Strumpf','červená punčocha','strumpf',true],
+    ['der volle Strumpf','plná punčocha','voll'], ['der leere Strumpf','prázdná punčocha','leer'],
+    ['Der Nikolaus bringt Geschenke.','Mikuláš přináší dárky.','bringen',true],
+    ['Der Nikolaus füllt den Strumpf.','Mikuláš plní punčochu.','fuellen',true],
+    ['Der Strumpf ist voll.','Punčocha je plná.','voll',true],
+    ['Der Strumpf ist leer.','Punčocha je prázdná.','leer',true],
+    ['Das Glöckchen klingt.','Zvoneček zvoní.','gloeckchen'],
+    ['Die Glocke klingelt.','Zvon zvoní.','laeuten',true],
+    ['Der Wind weht.','Fouká vítr.','wind'], ['Das Kind schläft.','Dítě spí.','schlaf'],
   ]},
   {id:'toys', title:'HRAČKY A VÁNOČNÍ PŘÁNÍ', words:toys, phrases:[
     ['das rote Geschenk','červený dárek','geschenk'],
@@ -62,6 +90,7 @@ export const worksheets = [
     ['Ich wünsche mir einen Fußball.','Přeji si fotbalový míč.','fussball'], ['Ich wünsche mir eine Puppe.','Přeji si panenku.','puppe'],
     ['das braune Pferd','hnědý kůň','pferd'], ['die goldene Krone','zlatá koruna','krone'],
   ]},
+  nativity, forms,
 ];
 export const winterRhymes = [
   {title:'ADVENT, ADVENT',lines:['Advent, Advent,','ein Lichtlein brennt!','Erst eins,','dann zwei,','dann drei,','dann vier,','dann steht das Christkind vor der Tür!']},

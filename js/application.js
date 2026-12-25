@@ -1,7 +1,8 @@
 import { ColoringGame } from "./classes/ColoringGame.js";
 import { coloringScenes } from "./data/coloringScenes.js";
 import { loadInterfaceArt } from "./data/interfaceArt.js";
-import { worksheets, winterRhymes } from "./data/winterWorksheets.js";
+import { nativityReading } from "./data/nativity.js";
+import { worksheets, winterRhymes, synonyms } from "./data/winterWorksheets.js";
 import { colors, tuple, newTopics, newLevelTwo, newRhymes, vocabulary, numberSentences } from "./data/expandedVocabulary.js";
 import { ApplicationState } from "./classes/ApplicationState.js";
 import { AudioManager } from "./classes/AudioManager.js";
@@ -114,6 +115,7 @@ const catalog = new Map(vocabulary.map(entry => [entry.de, entry]));
 function worksheetItem([de, cs, art]) {
   if (!catalog.has(de)) {
     const entry = {id: "worksheet-" + de, de, cs, art};
+    if (synonyms.has(de)) entry.synonymOf = synonyms.get(de);
     vocabulary.push(entry);
     catalog.set(de, entry);
   }
@@ -122,7 +124,7 @@ function worksheetItem([de, cs, art]) {
 }
 for (const sheet of worksheets) {
   const exploreOnly = sheet.words.concat(sheet.phrases).filter(row => row[3]).map(row => row[0]);
-  topics.push({id:sheet.id, title:sheet.title, exploreOnly, items:sheet.words.map(worksheetItem)});
+  topics.push({id:sheet.id, title:sheet.title, german:sheet.german, exploreOnly, items:sheet.words.map(worksheetItem)});
   levelTwoItems.push(sheet.phrases.map(worksheetItem));
 }
 const el=id=>document.getElementById(id);
@@ -158,10 +160,18 @@ const sceneLayouts=[
 const positionDirections=[
  {id:"oben",label:"NAHOŘE"},{id:"links",label:"VLEVO"},{id:"mitte",label:"UPROSTŘED"},{id:"rechts",label:"VPRAVO"},{id:"unten",label:"DOLE"}
 ];
+// Do not infer gender from plural DIE or from the subject of a sentence.
+for (const entry of vocabulary) {
+  const match = /^(der|die|das) /.exec(entry.de);
+  if (!match || /[.!?]$/.test(entry.de)) continue;
+  entry.article = match[1];
+  if (/ Könige$/.test(entry.de)) entry.plural = true;
+  else if (entry.id.startsWith("worksheet-")) entry.gender = {der:"m",die:"f",das:"n"}[entry.article];
+}
 const positionObjects=[
  {icon:"🍎",name:"APFEL"},{icon:"🎩",name:"HUT"},{icon:"🐱",name:"KATZE"},{icon:"🌞",name:"SONNE"},{icon:"🌳",name:"BAUM"},
  {icon:"🍄",name:"PILZ"},{icon:"🦋",name:"SCHMETTERLING"},{icon:"📘",name:"BUCH"},{icon:"🧸",name:"TEDDY"},{icon:"🌰",name:"KASTANIE"},
- {name:"GESCHENK"},{name:"STERN"}
+ {name:"GESCHENK"},{name:"STERN"},{name:"SCHAF"},{name:"ESEL"}
 ];
 const positionQuestions=[
  {dir:"oben",object:0,speech:"Der Apfel ist oben.",sentence:"Der rote Apfel ist oben."},
@@ -178,7 +188,9 @@ const positionQuestions=[
 
 positionQuestions.push(
  {dir:"links",object:10,speech:"Das Geschenk ist links.",sentence:"Das rote Geschenk ist links."},
- {dir:"oben",object:11,speech:"Der Stern ist oben.",sentence:"Der gelbe Stern ist oben."}
+ {dir:"oben",object:11,speech:"Der Stern ist oben.",sentence:"Der gelbe Stern ist oben."},
+ {dir:"unten",object:12,speech:"Das Schaf ist unten.",sentence:"Das weiße Schaf ist unten."},
+ {dir:"rechts",object:13,speech:"Der Esel ist rechts.",sentence:"Der kleine Esel ist rechts."}
 );
 
 // Placement is intentionally a separate mode: five or six objects, five spatial targets.
@@ -191,7 +203,8 @@ const placementObjects=[
  {icon:"📘",noun:"Buch",article:"das",adjective:"blaue"},
  {icon:"🐱",noun:"Katze",article:"die",adjective:"kleine"},
  {icon:"🌳",noun:"Baum",article:"den",adjective:"grünen"},
- {noun:"Geschenk",article:"das",adjective:"rote"}, {noun:"Stern",article:"den",adjective:"gelben"}
+ {noun:"Geschenk",article:"das",adjective:"rote"}, {noun:"Stern",article:"den",adjective:"gelben"},
+ {noun:"Schaf",article:"das",adjective:"weiße"}, {noun:"Esel",article:"den",adjective:"kleinen"}
 ];
 const placementPhrases={oben:"nach oben",unten:"nach unten",links:"nach links",rechts:"nach rechts",mitte:"in die Mitte"};
 
@@ -204,7 +217,7 @@ const rhymes=[
  {icon:"👋",title:"GUTEN MORGEN",lines:["GUTEN MORGEN!","WIE GEHT ES DIR?","MIR GEHT ES GUT!","UND WIE GEHT ES DIR?"],speech:"Guten Morgen! Wie geht es dir? Mir geht es gut! Und wie geht es dir?"}
 ];
 
-rhymes.push(...newRhymes, ...winterRhymes);
+rhymes.push(...newRhymes, ...winterRhymes, nativityReading);
 function bindControls() {
   loadInterfaceArt();
   for (const scene of coloringScenes) {

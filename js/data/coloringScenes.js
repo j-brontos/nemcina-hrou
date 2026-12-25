@@ -36,6 +36,18 @@ export const coloringScenes = [
     object('cow','die Kuh','die Kuh','weiß','braun'), object('pig','das Schwein','das Schwein','braun','schwarz'),
     object('hen','das Huhn','das Huhn','braun','weiß'), object('barn','die Scheune','die Scheune','rot','braun'), grass, sun,
   ]),
+  scene('nativity','BETLÉM',['roof','star','mantle','robe','manger','baby'],[
+    object('roof','das Dach','das Dach','braun','rot'),
+    object('star','der Stern','den Stern','gelb'),
+    object('angel','der Engel','den Engel','weiß','hellblau'),
+    object('moon','der Mond','den Mond','gelb','orange'),
+    object('mantle','Marias Mantel','Marias Mantel','blau','hellblau'),
+    object('robe','Josefs Gewand','Josefs Gewand','grün','braun'),
+    object('manger','die Krippe','die Krippe','braun'),
+    object('baby','die Decke des Jesuskindes','die Decke des Jesuskindes','hellblau','gelb'),
+    object('sheep','das Schaf','das Schaf','weiß'),
+    object('donkey','der Esel','den Esel','grau')
+  ]),
 ];
 export function instruction(item, color, level) {
   if (level === 2) return 'Male '+item.accusative+' '+color+'.';

@@ -1,9 +1,11 @@
 import {coloringSpeech} from "../js/data/coloringScenes.js";
+import {hotspots} from "../js/data/nativity.js";
 const node=()=>({dataset:{},addEventListener(){},replaceChildren(){},appendChild(){},append(){},setAttribute(){},classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}}});
 globalThis.document={getElementById:node,querySelectorAll:()=>[],createElement:node};
 const a=await import('../js/application.js');
 const words=new Map();
 const add=(text,lang='de')=>{if(text)words.set(text,lang)};
+for(const spot of hotspots)for(const prompt of spot.prompts)add(prompt);
 for(const speech of coloringSpeech())add(speech);
 for(const e of a.vocabulary)add(e.de);
 for(const t of a.topics)for(const [w] of t.items)add(w);

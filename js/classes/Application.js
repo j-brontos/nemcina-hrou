@@ -12,14 +12,24 @@ const { audioManager, memoryGame, sceneGame, placementGame, stopAudio, speak, cl
 cancelAdvance();state.advanceTimer=setTimeout(()=>{state.advanceTimer=null;if(!el("game").classList.contains("hide"))next()},3000)}
 showWord(word){
 const { audioManager, memoryGame, sceneGame, placementGame, stopAudio, speak, clearWrongHighlight, itemsForTopic, render, renderExplore, startMemory, startScene, nextScene, startPosition, positionSpeech, nextPosition, placementSpeech, startPlacement, nextPlacement, cancelAdvance, scheduleAdvance, showWord, currentTaskSpeech, playInstructions, display, topicsUI, start, next, startPositionFromHome, setDifficulty, finishGame, showRhymes, topics, el, shuffled, gameInstructions, rhymes, state } = this.context;
-if(el("game").classList.contains("hide"))return;el("spokenWords").textContent=word.toLocaleUpperCase("de-DE");el("spokenText").classList.remove("hide")}
+if(el("game").classList.contains("hide"))return;
+const label = el("spokenWords");
+const upper = word.toLocaleUpperCase("de-DE");
+const article = state.mode==="explore" && /^(der|die|das) /.exec(word);
+if(article){
+  const prefix=document.createElement("span");
+  prefix.dataset.article=article[1];
+  prefix.textContent=upper.slice(0,3);
+  label.replaceChildren(prefix, upper.slice(3));
+} else label.textContent=upper;
+el("spokenText").classList.remove("hide")}
 currentTaskSpeech(){
 const { audioManager, memoryGame, sceneGame, placementGame, stopAudio, speak, clearWrongHighlight, itemsForTopic, render, renderExplore, startMemory, startScene, nextScene, startPosition, positionSpeech, nextPosition, placementSpeech, startPlacement, nextPlacement, cancelAdvance, scheduleAdvance, showWord, currentTaskSpeech, playInstructions, display, topicsUI, start, next, startPositionFromHome, setDifficulty, finishGame, showRhymes, topics, el, shuffled, gameInstructions, rhymes, state } = this.context;
 
  if(state.mode==="paint")return this.context.coloringGame.task;
  if(state.mode==="placement")return placementSpeech();
  if(state.mode==="position")return positionSpeech();
- if(state.mode==="scene")return sceneGame.sceneItems[sceneGame.sceneStep]?.[0]||"";
+ if(state.mode==="scene")return sceneGame.task;
  if(state.mode==="quiz")return state.round[state.step]?.[0]||"";
  return "";
 }
@@ -97,7 +107,7 @@ const { audioManager, memoryGame, sceneGame, placementGame, stopAudio, speak, cl
     const b = document.createElement("button");
     b.className = "rhymeLine";
     b.lang = "de";
-    b.textContent = line;
+    b.textContent = line.toLocaleUpperCase("de-DE");
     b.addEventListener("click", () => playLine(i));
     card.appendChild(b);
     return b;
@@ -105,7 +115,7 @@ const { audioManager, memoryGame, sceneGame, placementGame, stopAudio, speak, cl
   function highlight(i){lineButtons.forEach((b,j)=>b.classList.toggle("active",i===j))}
   function playLine(i){highlight(i);speak(r.lines[i])}
   const tools=document.createElement("div");tools.className="rhymeTools";
-  const full=document.createElement("button");full.textContent="CELÁ ŘÍKANKA";full.addEventListener("click",()=>{highlight(-1);speak(r.speech)});
+  const full=document.createElement("button");full.textContent=r.title.startsWith("BETLÉM")?"VŠECHNY VĚTY":"CELÁ ŘÍKANKA";full.addEventListener("click",()=>{highlight(-1);speak(r.speech)});
   const lineStep=document.createElement("button");lineStep.textContent="PO ŘÁDCÍCH";lineStep.addEventListener("click",()=>{
    function playIndex(i){if(i>=r.lines.length){highlight(-1);return}highlight(i);speak(r.lines[i],{once:true,onEnd:()=>{audioManager.repeatTimer=setTimeout(()=>playIndex(i+1),900)}})}
    playIndex(0)

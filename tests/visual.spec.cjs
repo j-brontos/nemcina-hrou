@@ -8,7 +8,7 @@ const spatial = mode => mode === 'position' || mode === 'placement';
 
 async function openMenu(page) {
   await page.goto('/');
-  await expect(page.locator('.topic')).toHaveCount(16);
+  await expect(page.locator('.topic')).toHaveCount(18);
   await page.evaluate(() => document.fonts.ready);
 }
 async function mute(page) {
@@ -87,7 +87,7 @@ test('every active image decodes under the Pages base path', async ({ page }) =>
     await route.fulfill({response:await route.fetch({url:url.href})});
   });
   await page.goto('/nemcina-hrou/');
-  await expect(page.locator('.topic')).toHaveCount(16);
+  await expect(page.locator('.topic')).toHaveCount(18);
   const count = await page.evaluate(async () => {
     const [{availableImages},{interfaceFiles},{imageUrl}] = await Promise.all([
       import('./js/data/imageManifest.js'),import('./js/data/interfaceArt.js'),import('./js/classes/ImageRepository.js')]);
@@ -100,19 +100,19 @@ test('every active image decodes under the Pages base path', async ({ page }) =>
     }
     return files.length;
   });
-  expect(count).toBe(179);
+  expect(count).toBe(234);
   expect(rootRequests).toEqual([]);
 });
 
 for (const level of [1,2]) {
-  test('all sixteen topics open in four lesson games, level ' + level, async ({page}) => {
+  test('all eighteen topics open in four lesson games, level ' + level, async ({page}) => {
     test.setTimeout(150000);
     await openMenu(page);
     await mute(page);
     await page.locator('#level'+level).click();
     for (const mode of modes.filter(m => !spatial(m))) {
       await page.locator('.mode[data-mode="'+mode+'"]').click();
-      for (let i = 0; i < 16; i++) {
+      for (let i = 0; i < 18; i++) {
         await page.locator('.topic').nth(i).click();
         if (mode === 'quiz') {
           const choices = page.locator('#choices button');
@@ -354,4 +354,42 @@ test('fill five positions, protect progress, restart and cancel pending advance'
   await page.waitForTimeout(3200);
   await expect(page.locator('.placementItem')).toHaveCount(5);
   await expect(page.locator('#count')).toHaveText('0 / 5');
+});
+
+test('Nativity hit zones work on touch screens and replay the same prompt',async({page},info)=>{
+  await openMenu(page);
+  await mute(page);
+  const press=b=>info.project.use.hasTouch ? b.tap() : b.click();
+  for(const level of [1,2]){
+    await press(page.locator('#level'+level));
+    await enter(page,'scene',16);
+    const scene=page.locator('#sceneCanvas');
+    await expect(scene.locator('button')).toHaveCount(15);
+    await scene.locator('img').evaluate(i=>i.decode());
+    for(const [width,height] of sizes){
+      await page.setViewportSize({width,height});
+      await scene.evaluate(s=>s.scrollIntoView({block:'center'}));
+      expect(await scene.locator('button').evaluateAll(nodes=>nodes.every(b=>{
+        const r=b.getBoundingClientRect();
+        return r.width>=44 && r.height>=44 && document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b;
+      }))).toBe(true);
+    }
+    await page.setViewportSize({width:393,height:852});
+    const question=await page.evaluate(async()=> (await import('./js/application.js')).sceneGame.sceneItems[0]);
+    const label=question.word.toLocaleUpperCase('de-DE');
+    const text=question.prompt.toLocaleUpperCase('de-DE');
+    await press(scene.locator('button:not([aria-label="'+label+'"])').first());
+    await expect(page.locator('#spokenWords')).toHaveText(text);
+    await press(page.locator('#listen'));
+    await expect(page.locator('#spokenWords')).toHaveText(text);
+    await press(scene.locator('[aria-label="'+label+'"]'));
+    await expect(page.locator('#stars')).toHaveText('1');
+    await press(page.locator('#back'));
+  }
+  await press(page.locator('#level1'));
+  await enter(page,'explore',16);
+  for(const [de,article] of [['der Esel','der'],['die Krippe','die'],['das Jesuskind','das']]){
+    await press(page.locator('.choice[aria-label="PŘEHRÁT '+de+'"]'));
+    await expect(page.locator('#spokenWords [data-article='+article+']')).toHaveText(article.toUpperCase());
+  }
 });
