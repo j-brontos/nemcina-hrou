@@ -24,11 +24,12 @@ export const lessonPreviews = [
   [["eins", "number:1:rot"], ["zwei", "number:2:gelb"], ["drei", "number:3:blau"]],
   [["malen", "activity:malen"]], [["der Feuerwehrmann"]],
   [["der Elefant"]], [["der Adventskranz"]], [["der Nikolaus"]], [["die Puppe"]],
+  [["die Weihnachtskrippe"]], [["das Muster"]],
 ];
 export const rhymePreviews = [
   ["der Regenbogen"], ["die bunten Blätter"], ["der Regenschirm"], ["Guten Morgen!"],
   ["zehn", "number:10"], ["zwölf", "number:12"], ["malen", "activity:malen"],
-  ["der Adventskranz"], ["das Glöckchen"],
+  ["der Adventskranz"], ["das Glöckchen"], ["die Weihnachtskrippe"],
 ];
 
 export function interfaceUrl(id) {

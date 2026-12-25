@@ -3,6 +3,7 @@ import { worksheets } from "./winterWorksheets.js";
 export const imageManifest = Object.freeze({
   ...Object.fromEntries(worksheets.flatMap(sheet => [...sheet.words, ...sheet.phrases])
     .map(([de,,id]) => [de.toLocaleLowerCase("de-DE").replace(/[.!?]/g, ""), id])),
+  "schaf":"schaf", "weiße schaf":"schaf", "esel":"esel", "kleinen esel":"esel",
   "geschenk": "geschenk", "rote geschenk": "geschenk",
   "stern": "stern", "gelben stern": "stern",
   "die sonne": "sonne",
