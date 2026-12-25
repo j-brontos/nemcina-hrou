@@ -393,3 +393,77 @@ test('Nativity hit zones work on touch screens and replay the same prompt',async
     await expect(page.locator('#spokenWords [data-article='+article+']')).toHaveText(article.toUpperCase());
   }
 });
+
+test('number tiles keep every match, retry errors and finish only once',async({page},info)=>{
+  test.setTimeout(95000);
+  await page.addInitScript(()=>{
+    window.clips=[];
+    window.Audio=class {constructor(src){this.src=src} play(){window.clips.push(this);return Promise.resolve()} pause(){this.paused=true}};
+  });
+  await openMenu(page);
+  const press=b=>info.project.use.hasTouch ? b.tap() : b.click();
+  const tile=n=>page.locator('.numberTile[data-object="'+n+'"]');
+  const picture=id=>page.locator('.numberPicture[data-dir="'+id+'"]');
+  const read=()=>page.evaluate(async()=> (await import('./js/application.js')).numberGame.round);
+  await press(page.locator('.mode[data-mode=assignment]'));
+  await expect(page.locator('#range24')).toBeHidden();
+  await press(page.locator('#level2'));
+  await expect(page.locator('#range12')).toHaveAttribute('aria-pressed','true');
+  await press(page.locator('#range24'));
+  await press(page.locator('[data-topic="16"]'));
+  const round=await read();
+  expect(round.limit).toBe(24);
+  await expect(page.locator('.numberBadge')).toHaveCount(0);
+  for(const [width,height] of [...sizes,[667,375],[852,393]]){
+    await page.setViewportSize({width,height});
+    await screenFits(page);
+    expect(await page.locator('.numberTile,.numberPicture').evaluateAll(nodes=>nodes.every(b=>b.getBoundingClientRect().bottom<=innerHeight+1))).toBe(true);
+  }
+  await page.setViewportSize({width:393,height:852});
+  const [a,b]=round.tasks;
+  for(const [n,id,wrong] of [[b.object,a.dir,tile(b.object)],[a.object,b.dir,picture(b.dir)],[b.object,b.dir,tile(b.object)]]){
+    await press(tile(n));
+    await expect(tile(n)).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('.wrong')).toHaveCount(0);
+    await press(picture(id));
+    expect(await page.evaluate(()=>clips.at(-1).src)).toContain('Falsch');
+    for(let i=0;i<5;i++){
+      await expect(wrong).toHaveClass(/wrong/);
+      await page.evaluate(()=>clips.at(-1).onended());
+    }
+    await expect(page.locator('.wrong')).toHaveCount(0);
+    await expect(page.locator('#spokenWords')).toHaveText(a.text.toLocaleUpperCase('de-DE'));
+    await expect(page.locator('#stars')).toHaveText('0');
+  }
+  for(const [i,q] of round.tasks.entries()){
+    if(i===1){
+      await press(tile(q.object));await press(picture(a.dir));
+      await expect(picture(a.dir).locator('.numberBadge')).toHaveText(String(a.object));
+      await expect(page.locator('#stars')).toHaveText('1');
+    }
+    if(i===2) await tile(q.object).dragTo(picture(q.dir));
+    else {await press(tile(q.object));await press(picture(q.dir));}
+    await picture(q.dir).evaluate(b=>{b.click();b.click()});
+    await expect(page.locator('#stars')).toHaveText(String(i+1));
+    await expect(page.locator('#count')).toHaveText((i+1)+' / 12');
+    await expect(page.locator('.numberBadge')).toHaveCount(i+1);
+    await expect(page.locator('.numberTile')).toHaveCount(11-i);
+    await expect(picture(q.dir).locator('img')).toBeVisible();
+    await expect(picture(q.dir).locator('.numberBadge')).toHaveText(String(q.object));
+    if(i<11)await expect(page.locator('#spokenWords')).toHaveText(round.tasks[i+1].text.toLocaleUpperCase('de-DE'),{timeout:6500});
+  }
+  await press(page.locator('#numberRetry'));
+  expect((await read()).id).toBeGreaterThan(round.id);
+  await expect(page.locator('.numberTile')).toHaveCount(12);
+  await press(page.locator('#back'));
+  await press(page.locator('#level1'));
+  await press(page.locator('[data-topic="3"]'));
+  await expect(page.locator('.numberTile')).toHaveCount(6);
+  const first=(await read()).tasks[0];
+  await press(tile(first.object));await press(picture(first.dir));
+  await press(page.locator('#back'));
+  const length=await page.evaluate(()=>clips.length);
+  await page.waitForTimeout(3200);
+  expect(await page.evaluate(()=>clips.length)).toBe(length);
+  await expect(page.locator('#home')).toBeVisible();
+});
