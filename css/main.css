@@ -277,3 +277,66 @@ button.wrong { border: 3px solid var(--wrong); background: var(--wrong-fill); }
 [data-theme=nativity] .sceneItem.correct { box-shadow:inset 0 0 0 4px var(--correct), inset 0 0 0 6px white; }
 [data-theme=nativity] .sceneItem.wrong { box-shadow:inset 0 0 0 4px var(--wrong), inset 0 0 0 6px white; }
 #game[data-mode=explore] #spokenText { position:sticky; bottom:env(safe-area-inset-bottom,0px); z-index:2; pointer-events:none; }
+
+.mode[data-mode=assignment] { --tile:#c0efe9; }
+#numberRange, #numberFinish { display:flex; justify-content:center; gap:8px; margin-top:12px; flex-wrap:wrap; }
+#numberRange button { background:white; border:2px solid var(--edge); border-radius:var(--round); min-width:105px; font-size:1.2rem; }
+#numberRange [aria-pressed=true] { background:var(--sea); border-color:var(--sea-dark); color:white; }
+.assigning #game { display:flex; flex-direction:column; padding:10px; }
+.assigning .progress { margin:8px 0; }
+.assigning #heading { font-size:clamp(1.05rem,4.6vw,1.52rem); margin:0; }
+.assigning .gameControls { margin:8px 0; }
+.assigning #spokenText { min-height:62px; margin:0; padding:5px 10px; line-height:1.15; font-size:clamp(1rem,3.8vw,1.28rem); width:100%; }
+.assigning #placementArea { order:1; margin-top:9px; }
+.assigning #message, .assigning #numberFinish { order:2; }
+.assigning #placementBoard {
+  max-width:650px; width:100%; grid-template-columns:repeat(4,minmax(0,1fr));
+  padding:6px; background:#daf1e8; border-color:#a8cfc0;
+}
+.assigning #placementBoard.smallRound { grid-template-columns:repeat(3,minmax(0,1fr)); max-width:510px; }
+.numberPicture {
+  position:relative; min-width:0; width:100%; height:clamp(62px,10.6vh,133px);
+  display:grid; place-items:center; background:white; padding:4px;
+  border:2px solid var(--edge); border-radius:15px; box-shadow:var(--card-shadow);
+}
+.numberPicture .learningArt { position:absolute; inset:6%; width:88%; height:88%; }
+.numberPicture.correct .learningArt { inset:3% auto auto 2%; width:76%; height:80%; }
+.numberBadge {
+  position:absolute; bottom:-2px; right:-2px; min-width:1.6em; padding:1px 3px;
+  font-size:clamp(1rem,4vw,1.55rem); background:var(--correct); color:white;
+  border-radius:10px 0 11px 0; line-height:1.32;
+}
+.assigning #placementChoices {
+  gap:6px; grid-template-columns:repeat(6,minmax(0,1fr)); grid-template-rows:none;
+  grid-auto-rows:clamp(48px,7.2vh,74px); max-width:620px; margin-top:12px;
+}
+.numberTile { height:100%; padding:0; background:#fff0bf; border-color:#d6a53c; border-radius:13px;
+  font-size:clamp(1.48rem,6.8vw,2.2rem); font-variant-numeric:tabular-nums; line-height:1; -webkit-touch-callout:none; }
+.numberTile.selected:not(.wrong) { background:var(--sea); color:white; border-color:var(--sea-dark); box-shadow:0 0 0 2px white,0 0 0 4px var(--active); }
+.numberPicture.hover { border:3px solid var(--active); background:#c7ecff; }
+@media (max-height:760px) {
+  .assigning .hero { display:none; }
+  .assigning #game { margin-top:3px; }
+  .assigning .app { padding-bottom:6px; }
+}
+@media (max-width:350px) {
+  .assigning #placementChoices { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media (orientation:landscape) and (max-height:550px) {
+  .assigning #game { display:grid; grid-template-columns:1fr 1fr; gap:4px 8px; padding:5px; }
+  .assigning .gameTop { grid-column:1; grid-row:1; }
+  .assigning #heading { grid-column:2; grid-row:1; align-self:center; font-size:1rem; }
+  .assigning .progress { grid-column:1/-1; margin:0; height:4px; }
+  .assigning #spokenText { grid-column:1; grid-row:3; min-height:48px; font-size:.92rem; }
+  .assigning .gameControls { grid-column:2; grid-row:3; margin:0; gap:4px; }
+  .assigning .gameControls button { padding:3px 8px; font-size:.82rem; }
+  .assigning #placementArea { grid-column:1/-1; display:flex; align-items:center; gap:12px; margin:0; }
+  .assigning #placementChoices { grid-template-columns:repeat(4,minmax(0,1fr)); width:40%; margin:0; grid-auto-rows:clamp(46px,15vh,70px); }
+  .assigning #placementBoard { flex:1; padding:4px; gap:4px; }
+  .assigning .numberPicture { height:clamp(48px,17vh,84px); }
+  .assigning #message, .assigning #numberFinish { grid-column:1/-1; margin:2px 0; font-size:.85rem; }
+}
+@media (max-width:430px) {
+  .assigning .gameControls button { padding-inline:9px; font-size:.88rem; }
+  .assigning #spokenText { min-height:68px; }
+}
