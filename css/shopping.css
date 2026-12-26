@@ -1,0 +1,72 @@
+.mode[data-mode=shopping] {background:linear-gradient(#fff6c4,#ffdf94)}
+#shopThemes {grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+#shopThemes button {display:flex;align-items:center;gap:4px;font-size:.93rem}
+#shopThemes img {height:clamp(62px,10vw,90px)}
+.shopping .hero {display:none}
+.shopping .app {max-width:780px;padding-bottom:8px}
+.shopping #game {display:flex;flex-direction:column;margin:6px auto;padding:10px}
+.shopping .progress {margin:8px 0}
+.shopping #heading {font-size:clamp(1rem,4.4vw,1.52rem);margin:0}
+.shopping .gameControls {margin:7px 0}
+.shopping .gameControls button {font-size:clamp(.8rem,3.8vw,1.05rem);padding:4px 10px}
+.shopping #spokenText {margin:0;min-height:64px;line-height:1.15;padding:6px 9px;font-size:clamp(1rem,4vw,1.38rem)}
+.shopping #message {display:block;min-height:24px;margin:3px 0;font-size:.94rem}
+#shopArea {order:1;--wood:#8b4e24;--basket:#14788b;--size:clamp(48px,8.7svh,85px)}
+#shelves {
+  display:grid;grid-template-columns:repeat(var(--across),minmax(0,1fr));
+  position:relative;padding:23px 4px 0;isolation:isolate;
+  border:5px solid var(--wood);border-radius:16px 16px 9px 9px;
+  background:linear-gradient(#edba79,#ffedc7 40%,#ffedc7 88%,#d89b55 89%,#e9ad67 96%,var(--wood) 96%) 0 23px/100% calc((100% - 23px)/2);
+  box-shadow:inset 7px 0 #eaaa66,inset -7px 0 #eaaa66,0 4px #68331227;
+}
+#shelves::before {
+  content:"";position:absolute;inset:-6px -6px auto;height:25px;
+  border:2px solid #9a4433;border-radius:12px 12px 6px 6px;
+  background:repeating-linear-gradient(90deg,#ef5c48 0 8.33%,#fff5dc 8.33% 16.6667%);
+  box-shadow:0 4px #81422536;pointer-events:none
+}
+#shopArea [data-good] {
+  position:relative;padding:0;min-width:0;touch-action:none;user-select:none;
+  -webkit-touch-callout:none;cursor:grab;background:transparent;border-radius:12px;
+}
+#shelves [data-good] {height:clamp(68px,13svh,128px)}
+#shopArea [data-good] img {position:absolute;inset:5% 6% 14%;width:88%;height:81%;object-fit:contain;object-position:center bottom;pointer-events:none;filter:drop-shadow(0 3px 1px #672b1926)}
+#shopArea [data-good]:active {background:#fff8;box-shadow:inset 0 0 0 3px var(--basket);cursor:grabbing}
+.shopGhost {position:fixed;z-index:20;transform:translate(-50%,-68%);pointer-events:none;width:68px;height:68px;object-fit:contain}
+.counter {display:flex;gap:8px;align-items:stretch;margin-top:16px;position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:2}
+#basket {
+  flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,var(--size));
+  border:4px solid var(--basket);border-radius:9px 9px 22px 22px;
+  background:repeating-linear-gradient(90deg,#ddf7fa 0 7%,#c2ebf1 7% 10%);
+  box-shadow:0 -5px #269db4,0 4px #0f435137;
+}
+#basket:empty {background:url(../assets/images/korb.webp) center/auto 74% no-repeat,#dcf6fa}
+#basket.wrong {border-color:var(--wrong);box-shadow:0 -5px var(--wrong)}
+#basket.wrong .bad {background:var(--wrong-fill);box-shadow:inset 0 0 0 3px var(--wrong)}
+#checkout {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:25%;max-width:150px;padding:4px 0;border:2px solid #106545;border-radius:17px;background:#c4f6c0;box-shadow:0 4px #146445;font-size:clamp(.77rem,3.4vw,1.2rem)}
+#checkout img {width:85%;height:var(--size);object-fit:contain}
+.paid #checkout,.paid #basket {background:#96ed9a;border-color:#196631}
+@media (prefers-reduced-motion:no-preference) {
+  .paid #checkout,.shopping #game:has(.paid) .score img,#finish:has(#otherShop:not(.hide)) .trophy {animation:bought .46s ease-out}
+  @keyframes bought {50%{transform:scale(1.09) rotate(-5deg)}}
+}
+@media(max-height:700px) {
+  #shelves [data-good] {height:11svh}
+  .shopping #game {padding:6px}
+}
+@media(max-width:370px) {
+  .shopping .app {padding-inline:3px}
+  .shopping .gameControls button {padding:3px 6px}
+  #checkout {width:22%;font-size:.72rem}
+}
+@media(orientation:landscape) and (max-height:540px) {
+  .shopping .app {max-width:1000px}
+  .shopping #game {display:grid;grid-template-columns:41% 1fr;gap:4px 10px;align-items:center}
+  .shopping #game>* {grid-column:1}
+  .shopping #heading {font-size:1rem}
+  .shopping #spokenText {font-size:1rem}
+  .shopping .gameControls button {font-size:.75rem;padding:2px 6px}
+  .shopping #shopArea {grid-column:2;grid-row:1/7;--size:46px}
+  #shelves [data-good] {height:clamp(58px,19svh,95px)}
+  #checkout {font-size:.77rem}
+}
