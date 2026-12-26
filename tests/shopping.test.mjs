@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {shops} from '../js/data/shoppingScenarios.js';
+import {shops,assortments} from '../js/data/shoppingScenarios.js';
 import {goods,quantity} from '../js/data/shoppingVocabulary.js';
 import {CollectionEngine} from '../js/classes/CollectionEngine.js';
 
@@ -11,7 +11,7 @@ test('German accusative, adjective endings, plurals and portions',()=>{
     ['kaese',3,'drei Stücke Käse'],['butter',1,'eine Packung Butter']])
     assert.equal(quantity(goods[id],n,true),phrase);
 });
-for(const shop of shops) for(const difficulty of [1,2]) test(shop.id+' '+difficulty,()=>{
+for(const shop of [...shops,...assortments]) for(const difficulty of [1,2]) test(shop.id+' '+difficulty,()=>{
   const {stock,orders,capacity}=shop.levels[difficulty];
   assert.equal(new Set(stock).size,stock.length);
   assert.ok(stock.length>=(difficulty===1?4:6)&&stock.length<=(difficulty===1?6:12));
@@ -55,4 +55,27 @@ test('checkout preserves basket and distinguishes simultaneous errors',()=>{
   assert.equal(game.change('brot',true),false);
   game.change('roter-apfel');game.change('roter-apfel');
   assert.deepEqual(game.checkout(),[]);
+});
+
+import {execFileSync} from 'node:child_process';
+import {availableImages} from '../js/data/imageManifest.js';
+import {existsSync} from 'node:fs';
+test('every order and product resolves to a single manifest entry and local image',()=>{
+  const clips=JSON.parse(execFileSync(process.execPath,['scripts/audio-manifest.mjs']));
+  const texts=new Set(clips.map(c=>c.text));
+  assert.equal(new Set(clips.map(c=>c.path)).size,clips.length);
+  const seen=new Set();
+  for(const shop of [...shops,...assortments]) for(const {stock,orders} of Object.values(shop.levels)){
+    for(const id of stock){
+      seen.add(id);
+      assert.ok(existsSync('assets/images/'+availableImages[id]),id);
+      assert.ok(texts.has(goods[id].de));
+      assert.ok(orders.some(o=>o.required[id]),id);
+    }
+    for(const {speech} of orders){
+      assert.ok(texts.has(speech));
+      assert.doesNotMatch(speech,/undefined|null/);
+    }
+  }
+  assert.equal(seen.size,Object.keys(goods).length);
 });

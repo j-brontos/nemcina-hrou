@@ -1,6 +1,6 @@
 import {BaseGame} from './BaseGame.js';
 import {CollectionEngine} from './CollectionEngine.js';
-import {shops,hints} from '../data/shoppingScenarios.js';
+import {shops,hints,assortments} from '../data/shoppingScenarios.js';
 
 export class ShoppingGame extends BaseGame {
   get task() { return this.round?.order.speech ?? ''; }
@@ -92,7 +92,8 @@ export class ShoppingGame extends BaseGame {
     display('game');
     state.reset();
     this.shop=shop;
-    this.round=new CollectionEngine(shop,state.difficulty,shuffled);
+    const [scenario]=shuffled([shop,...assortments.filter(s=>s.id===shop.id)]);
+    this.round=new CollectionEngine(scenario,state.difficulty,shuffled);
     for(const id of ['choices','next','placementArea','positionBoard','sceneCanvas']) el(id).classList.add('hide');
     for(const id of ['shopArea','listen']) el(id).classList.remove('hide');
     el('heading').textContent='NAKUPOVÁNÍ · '+shop.title;
