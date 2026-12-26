@@ -32,3 +32,4 @@ export const shops=[
       '1milchflasche 2gruener-apfel 1brot','6ei 1butter','2wasser 1kaese','3banane 1gruener-apfel'
     ]),
 ];
+export const hints={missing:'Etwas fehlt.',short:'Das ist zu wenig.',excess:'Das ist zu viel.',color:'Die Farbe stimmt nicht.'};

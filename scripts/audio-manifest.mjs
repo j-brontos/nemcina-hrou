@@ -1,3 +1,5 @@
+import {shops, hints} from "../js/data/shoppingScenarios.js";
+import {words as shopWords} from "../js/data/shoppingVocabulary.js";
 import {coloringSpeech} from "../js/data/coloringScenes.js";
 import {hotspots} from "../js/data/nativity.js";
 import {assignmentSpeech} from "../js/data/numberAssignment.js";
@@ -6,6 +8,9 @@ globalThis.document={getElementById:node,querySelectorAll:()=>[],createElement:n
 const a=await import('../js/application.js');
 const words=new Map();
 const add=(text,lang='de')=>{if(text)words.set(text,lang)};
+for(const shop of shops) for(const level of Object.values(shop.levels)) for(const order of level.orders) add(order.speech);
+for(const hint of Object.values(hints)) add(hint);
+for(const word of shopWords) if(word.plural) add("die "+word.plural);
 for(const clip of assignmentSpeech([...a.numberGame.pools.values()].flat()))add(clip);
 for(const spot of hotspots)for(const prompt of spot.prompts)add(prompt);
 for(const speech of coloringSpeech())add(speech);

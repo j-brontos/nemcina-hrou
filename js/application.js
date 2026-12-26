@@ -1,3 +1,5 @@
+import {ShoppingGame} from "./classes/ShoppingGame.js";
+import {words} from "./data/shoppingVocabulary.js";
 import { ColoringGame } from "./classes/ColoringGame.js";
 import { coloringScenes } from "./data/coloringScenes.js";
 import { loadInterfaceArt } from "./data/interfaceArt.js";
@@ -31,6 +33,7 @@ const exploreGame = new ExploreGame(context);
 const memoryGame = new MemoryGame(context);
 const sceneGame = new SceneGame(context);
 const positionGame = new PositionGame(context);
+export const shoppingGame = new ShoppingGame(context);
 export const numberGame = new NumberAssignmentGame(context);
 const placementGame = new PlacementGame(context);
 export const coloringGame = new ColoringGame(context);
@@ -132,10 +135,18 @@ for (const sheet of worksheets) {
   topics.push({id:sheet.id, title:sheet.title, german:sheet.german, exploreOnly, items:sheet.words.map(worksheetItem)});
   levelTwoItems.push(sheet.phrases.map(worksheetItem));
 }
+for(const {de,cs,art,group} of words) {
+  const entry=worksheetItem([de,cs,art]);
+  const topic=topics[{fruit:3,food:4,shop:8}[group]];
+  if(!topic || topic.items.some(w=>w[0]===de)) continue;
+  topic.items.push(entry);
+  if(group==="shop" || ["die Weintraube","der Saft","die Mandarine"].includes(de)) (topic.exploreOnly ??= []).push(de);
+}
 const el=id=>document.getElementById(id);
 function shuffled(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
 const gameInstructions={
+ shopping:"Poslechni si německé zadání. Vlož správné zboží do košíku. Až budeš mít všechno, klepni na pokladnu.",
  assignment:"Poslouchej německé zadání. Vyber správné číslo a přesuň ho na správný obrázek.",
  paint:"Vyber barvu a pak klepni na předmět, který chceš vybarvit.",
  placement:"Poslouchej a přesuň správný obrázek na správné místo.",
@@ -214,7 +225,7 @@ const placementObjects=[
 ];
 const placementPhrases={oben:"nach oben",unten:"nach unten",links:"nach links",rechts:"nach rechts",mitte:"in die Mitte"};
 
-Object.assign(context,{numberGame,coloringGame,audioManager,feedbackManager,pictureRenderer,vocabularyRepository,quizGame,exploreGame,memoryGame,sceneGame,positionGame,placementGame,application,stopAudio,audioFile,speak,playErrorTone,clearWrongHighlight,markWrongHighlight,playWrong,giveFeedback,isFootball,accessibleWord,placementPicture,pictureMarkup,paintPicture,itemsForTopic,render,choose,renderExplore,startMemory,flipCard,startScene,renderScene,chooseScene,nextScene,startPosition,renderPosition,positionSpeech,choosePosition,nextPosition,placementSpeech,startPlacement,renderPlacement,targetAt,selectPlacement,placeSelected,nextPlacement,cancelAdvance,scheduleAdvance,showWord,currentTaskSpeech,playInstructions,display,topicsUI,start,next,startPositionFromHome,setDifficulty,finishGame,showRhymes,topics,levelTwoItems,el,shuffled,gameInstructions,feedbackMessages,sceneLayouts,positionDirections,positionObjects,positionQuestions,placementObjects,placementPhrases,numberSentences,state});
+Object.assign(context,{shoppingGame,numberGame,coloringGame,audioManager,feedbackManager,pictureRenderer,vocabularyRepository,quizGame,exploreGame,memoryGame,sceneGame,positionGame,placementGame,application,stopAudio,audioFile,speak,playErrorTone,clearWrongHighlight,markWrongHighlight,playWrong,giveFeedback,isFootball,accessibleWord,placementPicture,pictureMarkup,paintPicture,itemsForTopic,render,choose,renderExplore,startMemory,flipCard,startScene,renderScene,chooseScene,nextScene,startPosition,renderPosition,positionSpeech,choosePosition,nextPosition,placementSpeech,startPlacement,renderPlacement,targetAt,selectPlacement,placeSelected,nextPlacement,cancelAdvance,scheduleAdvance,showWord,currentTaskSpeech,playInstructions,display,topicsUI,start,next,startPositionFromHome,setDifficulty,finishGame,showRhymes,topics,levelTwoItems,el,shuffled,gameInstructions,feedbackMessages,sceneLayouts,positionDirections,positionObjects,positionQuestions,placementObjects,placementPhrases,numberSentences,state});
 Object.defineProperty(context,'rhymes',{get:()=>rhymes});
 const rhymes=[
  {icon:"🌈",title:"REGENBOGEN",lines:["REGEN, REGEN, KOMM HERBEI,","SONNE SCHEINT, DER HIMMEL FREI.","ROT UND GELB UND GRÜN UND BLAU,","EIN REGENBOGEN – SCHAU, SCHAU, SCHAU!"],speech:"Regen, Regen, komm herbei. Sonne scheint, der Himmel frei. Rot und gelb und grün und blau. Ein Regenbogen, schau, schau, schau!"},
@@ -226,6 +237,7 @@ const rhymes=[
 rhymes.push(...newRhymes, ...winterRhymes, nativityReading);
 function bindControls() {
   loadInterfaceArt();
+  shoppingGame.bind();
   el("numberRetry").addEventListener("click",()=>start(state.topicIndex));
   el("numberThemes").addEventListener("click",()=>{
     display("home");
@@ -273,7 +285,8 @@ function bindControls() {
       const spatial = ["position", "placement"].includes(state.mode);
       el("positionStart").classList.toggle("hide", !spatial);
       el("positionStart").textContent = state.mode === "placement" ? "ZAČÍT HRU – KAM TO PATŘÍ?" : "ZAČÍT HRU – KDE JE CO?";
-      el("lessonPanel").classList.toggle("hide", spatial || state.mode==="paint");
+      el("lessonPanel").classList.toggle("hide", spatial || state.mode==="paint" || state.mode==="shopping");
+      el("shopMenu").classList.toggle("hide",state.mode!=="shopping");
       el("paintMenu").classList.toggle("hide",state.mode!=="paint");
       for (const other of modes) {
         other.classList.toggle("active", other === button);
@@ -290,7 +303,7 @@ function bindControls() {
   });
   el("next").addEventListener("click", next);
   for (const id of ["back", "all", "rhymeBack"]) el(id).addEventListener("click", () => display("home"));
-  el("retry").addEventListener("click", () => start(state.topicIndex));
+  el("retry").addEventListener("click", () => state.mode==="shopping" ? shoppingGame.start() : start(state.topicIndex));
   el("rhymesButton").addEventListener("click", showRhymes);
   topicsUI();
 }

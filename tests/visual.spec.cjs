@@ -100,7 +100,7 @@ test('every active image decodes under the Pages base path', async ({ page }) =>
     }
     return files.length;
   });
-  expect(count).toBe(234);
+  expect(count).toBe(281);
   expect(rootRequests).toEqual([]);
 });
 
@@ -466,4 +466,52 @@ test('number tiles keep every match, retry errors and finish only once',async({p
   await page.waitForTimeout(3200);
   expect(await page.evaluate(()=>clips.length)).toBe(length);
   await expect(page.locator('#home')).toBeVisible();
+});
+
+test('shopping keeps the shelves, accepts corrections, rewards only whole orders and cancels on exit',async({page})=>{
+  test.setTimeout(65000);
+  await openMenu(page);
+  await mute(page);
+  const press=async locator=>test.info().project.use.hasTouch ? locator.tap() : locator.click();
+  await press(page.locator('.mode[data-mode=shopping]'));
+  await press(page.locator('#level2'));
+  await press(page.locator('[data-shop=market]'));
+  const shelf=page.locator('#shelves button'), basket=page.locator('#basket button');
+  const checkout=page.locator('#checkout');
+  const ids=()=>shelf.evaluateAll(nodes=>nodes.map(b=>b.dataset.good));
+  const stock=await ids();
+  await press(shelf.first());
+  await press(shelf.first());
+  await press(checkout);
+  await expect(basket).toHaveCount(2);
+  await expect(page.locator('#stars')).toHaveText('0');
+  await press(basket.first());
+  await basket.first().dragTo(page.locator('#shelves'));
+  await expect(basket).toHaveCount(0);
+  await shelf.first().dragTo(page.locator('#basket'));
+  await expect(basket).toHaveCount(1);
+  await press(basket.first());
+  for(let i=0;i<5;i++){
+    const order=await page.evaluate(async()=> (await import('./js/application.js')).shoppingGame.round.order);
+    expect(await ids()).toEqual(stock);
+    await expect(page.locator('#spokenWords')).toHaveText(order.speech.toUpperCase());
+    for(const [id,n] of Object.entries(order.required)){
+      const item=page.locator('#shelves [data-good="'+id+'"]');
+      for(let j=0;j<n;j++) await press(item);
+    }
+    await checkout.evaluate(button=>{button.click();button.click()});
+    await expect(page.locator('#stars')).toHaveText(String(i+1));
+    expect(await basket.count()).toBeGreaterThan(0);
+    if(i<4) await expect(basket).toHaveCount(0,{timeout:5500});
+  }
+  await expect(page.locator('#result')).toHaveText('5 / 5',{timeout:5500});
+  await press(page.locator('#retry'));
+  await expect(page.locator('#stars')).toHaveText('0');
+  await press(page.locator('#back'));
+  await press(page.locator('#level1'));
+  for(const shop of await page.locator('[data-shop]').all()){
+    await press(shop);
+    await expect(shelf).toHaveCount(6);
+    await press(page.locator('#back'));
+  }
 });

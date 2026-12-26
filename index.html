@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#c5ecf4">
   <title>NĚMČINA HROU</title>
   <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/shopping.css">
 </head>
 <body>
 <main class="app">
@@ -25,6 +26,9 @@
         <button class="mode" data-mode="position" aria-pressed="false"><span class="modeArt"><img data-art="directions" alt=""></span><span>KDE JE CO?</span></button>
         <button class="mode" data-mode="placement" aria-pressed="false"><span class="modeArt"><img data-art="move" alt=""></span><span>KAM TO PATŘÍ?</span></button>
         <button class="mode" data-mode="paint" aria-pressed="false"><span class="modeArt"><img data-art="activity-malen" alt=""></span><span>MALE AUS! – VYBARVUJ PODLE ZADÁNÍ</span></button>
+        <button class="mode" data-mode="shopping" aria-pressed="false" title="GEH EINKAUFEN!">
+          <span class="modeArt"><img data-art="einkauf" alt=""></span><span>NAKUPOVÁNÍ</span>
+        </button>
         <button class="mode" data-mode="assignment" aria-pressed="false" title="ORDNE DIE ZAHLEN ZU!">
           <span class="modeArt"><img src="assets/number-assignment.svg" alt=""></span><span>PŘIŘAĎ SPRÁVNÉ ČÍSLO</span>
         </button>
@@ -44,6 +48,7 @@
     <section id="lessonPanel" class="panel menuPanel" aria-labelledby="topicsHeading">
       <h2 id="topicsHeading" class="tabTitle">VYBER SI LEKCI</h2><div id="topics" class="topics"></div>
     </section>
+    <section id="shopMenu" class="panel menuPanel hide"><h2 class="tabTitle">VYBER OBCHOD</h2><div id="shopThemes" class="topics"></div></section>
     <section id="paintMenu" class="panel menuPanel hide"><h2 class="tabTitle">VYBER OMALOVÁNKU</h2><div id="paintThemes" class="topics"></div></section>
     <button id="positionStart" class="next start hide">ZAČÍT HRU</button>
     <button id="rhymesButton" class="utility rhymeLink"><img data-art="rhymes" alt=""><span>ŘÍKANKY A VĚTIČKY</span><i class="chevron" aria-hidden="true"></i></button>
@@ -68,6 +73,13 @@
       <button id="numberThemes" class="instructionReplay">JINÉ TÉMA</button>
       <button id="numberMenu" class="back">MENU</button>
     </div>
+    <div id="shopArea" class="hide">
+      <div id="shelves" role="group" aria-label="REGÁLY"></div>
+      <div class="counter">
+        <div id="basket" role="group" aria-label="KOŠÍK"></div>
+        <button id="checkout"><img data-art="kasse" alt="">HOTOVO</button>
+      </div>
+    </div>
     <div id="paintArea" class="hide">
       <div id="paintDrawing"></div>
       <div id="paintPalette" role="group" aria-label="BARVY"></div>
@@ -85,7 +97,7 @@
   <section id="finish" class="panel page finish hide" aria-labelledby="finishHeading">
     <img class="trophy" data-art="trophy" alt=""><h2 id="finishHeading">SKVĚLÁ PRÁCE!</h2>
     <p class="rewardScore"><img data-art="star" alt="HVĚZDY"><span id="result"></span></p>
-    <div class="actions"><button id="retry" class="next">ZNOVU</button><button id="all" class="back">ZPĚT NA HRY</button></div>
+    <div class="actions"><button id="retry" class="next">ZNOVU</button><button id="otherShop" class="back hide">JINÝ OBCHOD</button><button id="all" class="back">ZPĚT NA HRY</button></div>
   </section>
 </main>
 <script type="module" src="js/application.js"></script>
