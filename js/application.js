@@ -137,7 +137,8 @@ for (const sheet of worksheets) {
 }
 for(const {de,cs,art,group} of words) {
   const entry=worksheetItem([de,cs,art]);
-  const topic=topics[{fruit:3,food:4,shop:8}[group]];
+  const action=group==="shop" && !de.includes(" ");
+  const topic=action ? topics.find(t=>t.id==="favorite-activities") : topics[{fruit:3,food:4,shop:8}[group]];
   if(!topic || topic.items.some(w=>w[0]===de)) continue;
   topic.items.push(entry);
   if(group==="shop" || ["die Weintraube","der Saft","die Mandarine"].includes(de)) (topic.exploreOnly ??= []).push(de);

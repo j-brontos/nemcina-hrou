@@ -1,5 +1,6 @@
 .mode[data-mode=shopping] {background:linear-gradient(#fff6c4,#ffdf94)}
-#shopThemes button {display:grid;align-content:center;gap:4px}
+#shopThemes {grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+#shopThemes button {display:flex;align-items:center;gap:4px;font-size:.93rem}
 #shopThemes img {height:clamp(62px,10vw,90px)}
 .shopping .hero {display:none}
 .shopping .app {max-width:780px;padding-bottom:8px}

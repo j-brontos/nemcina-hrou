@@ -475,6 +475,7 @@ test('shopping keeps the shelves, accepts corrections, rewards only whole orders
   const press=async locator=>test.info().project.use.hasTouch ? locator.tap() : locator.click();
   await press(page.locator('.mode[data-mode=shopping]'));
   await press(page.locator('#level2'));
+  await screenFits(page);
   await press(page.locator('[data-shop=market]'));
   const shelf=page.locator('#shelves button'), basket=page.locator('#basket button');
   const checkout=page.locator('#checkout');

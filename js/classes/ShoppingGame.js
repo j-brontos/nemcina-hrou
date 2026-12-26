@@ -82,7 +82,8 @@ export class ShoppingGame extends BaseGame {
     const item=this.shop.items[id];
     const button=document.createElement('button');
     button.dataset.good=id;
-    button.setAttribute('aria-label',(remove?'ODEBRAT ':'PŘIDAT ')+item.cs.toUpperCase());
+    const name={ 'roter-apfel':'ČERVENÉ JABLKO','gruener-apfel':'ZELENÉ JABLKO','gelbe-birne':'ŽLUTÁ HRUŠKA','gruene-birne':'ZELENÁ HRUŠKA' };
+    button.setAttribute('aria-label',(remove?'ODEBRAT ':'PŘIDAT ')+(name[id] ?? item.cs.toUpperCase()));
     button.append(this.image(id));
     return button;
   }

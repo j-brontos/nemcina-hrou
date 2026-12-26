@@ -79,3 +79,21 @@ test('every order and product resolves to a single manifest entry and local imag
   }
   assert.equal(seen.size,Object.keys(goods).length);
 });
+
+test('shuffle runs independently for stock and orders, resets score and respects mission length',()=>{
+  let calls=0;
+  const game=new CollectionEngine(shops[0],1,items=>{
+    calls++;
+    return [...items.slice(1),items[0]];
+  },2);
+  assert.equal(calls,2);
+  assert.equal(game.orders.length,2);
+  assert.equal(game.score,0);
+  assert.equal(game.stock[0],shops[0].levels[1].stock[1]);
+  assert.equal(game.order,shops[0].levels[1].orders[1]);
+  assert.equal(game.change('unknown'),false);
+  for(let i=0;i<game.capacity;i++) assert.ok(game.change(game.stock[0]));
+  assert.equal(game.change(game.stock[0]),false);
+  assert.equal(game.advance(),false);
+  assert.throws(()=>new CollectionEngine(shops[0],1,a=>a,0),RangeError);
+});
