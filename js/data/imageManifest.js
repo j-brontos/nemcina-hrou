@@ -1,6 +1,8 @@
+import {words, goods} from "./shoppingVocabulary.js";
 import { worksheets } from "./winterWorksheets.js";
 
 export const imageManifest = Object.freeze({
+  ...Object.fromEntries(words.map(w=>[w.de.toLowerCase(),w.art])),
   ...Object.fromEntries(worksheets.flatMap(sheet => [...sheet.words, ...sheet.phrases])
     .map(([de,,id]) => [de.toLocaleLowerCase("de-DE").replace(/[.!?]/g, ""), id])),
   "schaf":"schaf", "weiße schaf":"schaf", "esel":"esel", "kleinen esel":"esel",
@@ -173,7 +175,7 @@ export const imageManifest = Object.freeze({
 
 // Additional approved illustrations are available to scenes and future lessons.
 const alternateIllustrations = ["kinderzimmer-2", "pilz"];
-const ids = new Set([...Object.values(imageManifest), ...alternateIllustrations]);
+const ids = new Set([...Object.values(imageManifest), ...alternateIllustrations, ...Object.keys(goods), ...words.map(w=>w.art)]);
 export const availableImages = Object.freeze(Object.fromEntries(
   [...ids].map(id => [id, id + ".webp"])
 ));
